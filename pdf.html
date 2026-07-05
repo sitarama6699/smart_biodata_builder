@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download PDF - Smart Biodata Builder</title>
+    <meta name="description" content="Your beautifully designed PDF — Smart Biodata Builder">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- QR Code library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- FileSaver -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        /* ============================================
+           GLOBAL
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Floating Print Button for Mobile / WebViews */
+        #floatingPrintBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #11cb6a, #0fad5c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        #floatingPrintBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* LOADING OVERLAY */
+        #loadingOverlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: white;
+            gap: 18px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* SCREEN HEADER */
+        .screen-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 28px;
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .screen-header p {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 26px;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #6a11cb;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* PDF WRAPPER */
+        .pdf-wrapper {
+            width: 794px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            animation: fadeUp 0.7s ease 0.1s both;
+        }
+
+        /* ============================================
+           THEME 1 — RESUME MODERN (gradient hero)
+        ============================================ */
+        .rm-wrap {
+            background: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .rm-hero {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 32px 36px 26px;
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rm-hero::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .rm-photo {
+            flex-shrink: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.55);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .rm-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rm-photo span {
+            font-size: 42px;
+        }
+
+        .rm-hero-info {
+            color: white;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .rm-hero-info h1 {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .rm-tagline {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .rm-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 11px;
+        }
+
+        .rm-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .rm-body {
+            display: grid;
+            grid-template-columns: 210px 1fr;
+        }
+
+        .rm-sidebar {
+            background: linear-gradient(180deg, #f3f0ff, #e8f0ff);
+            padding: 22px 18px;
+            border-right: 2px solid #e0d8ff;
+        }
+
+        .rm-sb-sec {
+            margin-bottom: 20px;
+        }
+
+        .rm-sb-title {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #6a11cb;
+            margin-bottom: 9px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #c5b8ff;
+        }
+
+        .rm-sb-item {
+            margin-bottom: 8px;
+        }
+
+        .rm-sb-lbl {
+            font-size: 8.5px;
+            font-weight: 600;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .rm-sb-val {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #222;
+            margin-top: 1px;
+            word-break: break-word;
+        }
+
+        .rm-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .rm-tag {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            font-size: 9.5px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 20px;
+        }
+
+        .rm-salary {
+            display: inline-block;
+            background: linear-gradient(135deg, #11cb6a, #0fad5c);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 25px;
+            margin-top: 4px;
+        }
+
+        .rm-main {
+            padding: 22px 24px;
+            background: white;
+        }
+
+        .rm-sec {
+            margin-bottom: 18px;
+        }
+
+        .rm-sec-title {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #2575fc;
+            margin-bottom: 9px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #d0e4ff;
+        }
+
+        .rm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px 16px;
+        }
+
+        .rm-iitem .rm-ilbl {
+            font-size: 8.5px;
+            font-weight: 600;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .rm-iitem .rm-ival {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .rm-full {
+            grid-column: 1 / -1;
+        }
+
+        .rm-footer {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 10px;
+            opacity: 0.9;
+        }
+
+        /* ============================================
+           THEME 2 — RESUME DARK (charcoal sidebar)
+        ============================================ */
+        .rd-wrap {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            font-family: 'Poppins', sans-serif;
+            min-height: 1100px;
+        }
+
+        .rd-sidebar {
+            background: #1e2329;
+            padding: 32px 22px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rd-photo {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 3px solid #4fc3f7;
+            overflow: hidden;
+            background: #2d3748;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .rd-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rd-photo span {
+            font-size: 40px;
+        }
+
+        .rd-sname {
+            text-align: center;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .rd-srole {
+            text-align: center;
+            color: #4fc3f7;
+            font-size: 10.5px;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .rd-div {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .rd-ssec {
+            margin-bottom: 22px;
+        }
+
+        .rd-stitle {
+            color: #4fc3f7;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(79, 195, 247, 0.25);
+        }
+
+        .rd-sitem {
+            margin-bottom: 9px;
+        }
+
+        .rd-slbl {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 8.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 600;
+        }
+
+        .rd-sval {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 11px;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .rd-skill-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .rd-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            flex-shrink: 0;
+        }
+
+        .rd-sal {
+            display: inline-block;
+            background: #4fc3f7;
+            color: #1e2329;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        .rd-main {
+            background: white;
+            padding: 36px 32px;
+        }
+
+        .rd-mname {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e2329;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .rd-mrole {
+            font-size: 13px;
+            color: #4fc3f7;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .rd-sep {
+            height: 3px;
+            background: linear-gradient(90deg, #4fc3f7, transparent);
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+
+        .rd-msec {
+            margin-bottom: 22px;
+        }
+
+        .rd-mtitle {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #1e2329;
+            margin-bottom: 10px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .rd-mtitle::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            background: #4fc3f7;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .rd-mgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px 18px;
+        }
+
+        .rd-mitem .rd-mlbl {
+            font-size: 8.5px;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 600;
+        }
+
+        .rd-mitem .rd-mval {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e2329;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .rd-mfull {
+            grid-column: 1 / -1;
+        }
+
+        .rd-sbadges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .rd-sbadge {
+            background: #f0f4f8;
+            color: #1e2329;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 11px;
+            border-radius: 20px;
+            border: 1px solid #e0e7ff;
+        }
+
+        /* ============================================
+           THEME 3 — BIODATA CLASSIC (white + saffron)
+        ============================================ */
+        .bc-wrap {
+            background: white;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            min-height: 1100px;
+        }
+
+        .bc-ob {
+            position: absolute;
+            inset: 7px;
+            border: 3px solid #c47b2b;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bc-ib {
+            position: absolute;
+            inset: 13px;
+            border: 1px solid #c47b2b;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bc-c {
+            position: absolute;
+            font-size: 22px;
+            color: #c47b2b;
+            z-index: 2;
+            line-height: 1;
+        }
+
+        .bc-c-tl {
+            top: 3px;
+            left: 4px;
+        }
+
+        .bc-c-tr {
+            top: 3px;
+            right: 4px;
+        }
+
+        .bc-c-bl {
+            bottom: 3px;
+            left: 4px;
+        }
+
+        .bc-c-br {
+            bottom: 3px;
+            right: 4px;
+        }
+
+        .bc-content {
+            padding: 34px 34px 26px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bc-head {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .bc-om {
+            font-size: 22px;
+            color: #c47b2b;
+            margin-bottom: 4px;
+        }
+
+        .bc-hname {
+            font-size: 21px;
+            font-weight: 700;
+            color: #c47b2b;
+        }
+
+        .bc-hsub {
+            font-size: 10.5px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .bc-hline {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c47b2b, transparent);
+            margin: 12px 0;
+        }
+
+        .bc-brow {
+            display: flex;
+            gap: 18px;
+        }
+
+        .bc-icol {
+            flex: 1;
+        }
+
+        .bc-pcol {
+            width: 120px;
+            flex-shrink: 0;
+        }
+
+        .bc-pbox {
+            width: 112px;
+            height: 140px;
+            border: 3px solid #c47b2b;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bc-pbox img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .bc-pbox span {
+            font-size: 48px;
+        }
+
+        .bc-stitle {
+            font-size: 13px;
+            font-weight: 700;
+            color: #c47b2b;
+            margin: 14px 0 7px;
+            padding-bottom: 4px;
+            border-bottom: 1.5px solid #c47b2b;
+        }
+
+        .bc-row {
+            display: flex;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .bc-rlbl {
+            color: #555;
+            font-weight: 600;
+            min-width: 115px;
+        }
+
+        .bc-rsep {
+            color: #c47b2b;
+            margin: 0 7px;
+            font-weight: 700;
+        }
+
+        .bc-rval {
+            color: #222;
+            flex: 1;
+        }
+
+        .bc-foot {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 9.5px;
+            color: #aaa;
+        }
+
+        /* ============================================
+           THEME 4 — BIODATA ROYAL (dark maroon + gold)
+        ============================================ */
+        .br-wrap {
+            font-family: 'Poppins', sans-serif;
+            min-height: 1100px;
+            background: linear-gradient(160deg, #2a0a18 0%, #18040e 55%, #2a0a18 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .br-cd {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            opacity: 0.55;
+        }
+
+        .br-tl {
+            top: 8px;
+            left: 8px;
+            border-top: 2px solid #d4af37;
+            border-left: 2px solid #d4af37;
+        }
+
+        .br-tr {
+            top: 8px;
+            right: 8px;
+            border-top: 2px solid #d4af37;
+            border-right: 2px solid #d4af37;
+        }
+
+        .br-bl {
+            bottom: 8px;
+            left: 8px;
+            border-bottom: 2px solid #d4af37;
+            border-left: 2px solid #d4af37;
+        }
+
+        .br-br {
+            bottom: 8px;
+            right: 8px;
+            border-bottom: 2px solid #d4af37;
+            border-right: 2px solid #d4af37;
+        }
+
+        .br-content {
+            padding: 28px 38px 26px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .br-head {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .br-ganesh {
+            font-size: 34px;
+            margin-bottom: 5px;
+        }
+
+        .br-mantra {
+            font-family: 'Noto Serif Devanagari', 'Poppins', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .br-gdiv {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: 10px auto;
+            max-width: 380px;
+        }
+
+        .br-brow {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+        }
+
+        .br-icol {
+            flex: 1;
+        }
+
+        .br-pcol {
+            width: 122px;
+            flex-shrink: 0;
+        }
+
+        .br-pbox {
+            width: 112px;
+            height: 142px;
+            border: 3px solid #d4af37;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .br-pbox img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .br-pbox span {
+            font-size: 48px;
+        }
+
+        .br-stitle {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #d4af37;
+            margin: 14px 0 7px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .br-stitle::before {
+            content: '✦';
+            font-size: 9px;
+        }
+
+        .br-row {
+            display: flex;
+            margin-bottom: 4px;
+        }
+
+        .br-rlbl {
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 600;
+            min-width: 125px;
+            font-size: 11.5px;
+        }
+
+        .br-rsep {
+            color: #d4af37;
+            margin: 0 7px;
+            font-weight: 700;
+            font-size: 11.5px;
+        }
+
+        .br-rval {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 11.5px;
+            flex: 1;
+        }
+
+        .br-foot {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 9.5px;
+            color: rgba(212, 175, 55, 0.55);
+        }
+
+        /* ============================================
+           THEME 5 — BIODATA GOLDEN (cream + gold frame)
+        ============================================ */
+        .bg-wrap {
+            background: #fdf8f0;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            min-height: 1100px;
+        }
+
+        .bg-fo {
+            position: absolute;
+            inset: 5px;
+            border: 3px solid #b8860b;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-fi {
+            position: absolute;
+            inset: 10px;
+            border: 1px solid #daa520;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-fi2 {
+            position: absolute;
+            inset: 13px;
+            border: 0.5px solid rgba(184, 134, 11, 0.25);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-c {
+            position: absolute;
+            font-size: 16px;
+            color: #b8860b;
+            z-index: 2;
+        }
+
+        .bg-tl {
+            top: 1px;
+            left: 2px;
+        }
+
+        .bg-tr {
+            top: 1px;
+            right: 2px;
+        }
+
+        .bg-bl {
+            bottom: 1px;
+            left: 2px;
+        }
+
+        .bg-br {
+            bottom: 1px;
+            right: 2px;
+        }
+
+        .bg-content {
+            padding: 30px 34px 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bg-head {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .bg-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #b8860b;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .bg-sub {
+            font-size: 10.5px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .bg-gline {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b8860b, transparent);
+            margin: 12px 18px;
+        }
+
+        .bg-brow {
+            display: flex;
+            gap: 18px;
+        }
+
+        .bg-icol {
+            flex: 1;
+        }
+
+        .bg-pcol {
+            width: 122px;
+            flex-shrink: 0;
+        }
+
+        .bg-pframe {
+            width: 112px;
+            height: 142px;
+            border: 2px solid #b8860b;
+            box-shadow: 0 0 0 4px #fdf8f0, 0 0 0 6px #b8860b;
+            overflow: hidden;
+            background: #f5f0e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-pframe img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .bg-pframe span {
+            font-size: 48px;
+        }
+
+        .bg-stitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #b8860b;
+            margin: 14px 0 7px;
+            padding-bottom: 4px;
+            border-bottom: 1.5px solid #daa520;
+        }
+
+        .bg-row {
+            display: flex;
+            margin-bottom: 4px;
+        }
+
+        .bg-rlbl {
+            color: #555;
+            font-weight: 600;
+            min-width: 125px;
+            font-size: 12px;
+        }
+
+        .bg-rsep {
+            color: #b8860b;
+            margin: 0 7px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .bg-rval {
+            color: #222;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .bg-dsep {
+            text-align: center;
+            color: #b8860b;
+            font-size: 13px;
+            margin: 8px 0;
+            letter-spacing: 4px;
+        }
+
+        .bg-foot {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 9.5px;
+            color: #b8860b;
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           PRINT
+        ============================================ */
+        /* QR code corner overlay */
+        .pdf-qr-wrap {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .pdf-qr-wrap canvas {
+            display: block;
+        }
+
+        .pdf-qr-label {
+            font-size: 6px;
+            color: #555;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .pdf-wrapper {
+            position: relative;
+        }
+
+        /* WATERMARK */
+        .pdf-watermark {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            font-size: 11px;
+            color: rgba(0, 0, 0, 0.35);
+            font-family: 'Poppins', sans-serif;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1000;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            html,
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                color-adjust: exact;
+            }
+
+            #loadingOverlay,
+            .screen-header,
+            #floatingPrintBtn {
+                display: none !important;
+            }
+
+            .pdf-wrapper {
+                width: 210mm;
+                border-radius: 0;
+                box-shadow: none;
+                animation: none;
+            }
+
+            .rm-hero,
+            .rm-footer,
+            .rm-tag,
+            .rm-salary,
+            .rd-sidebar,
+            .rd-sep,
+            .rd-sal,
+            .br-wrap,
+            .br-pbox {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Preparing your PDF…</p>
+    </div>
+
+    <div class="screen-header" id="screenHeader" style="display:none;">
+        <h2 id="screenTitle">🎨 Your PDF is Ready!</h2>
+        <p>Preview below — click Download to save as PDF</p>
+        <div class="btn-row">
+            <button class="action-btn btn-primary" onclick="window.print()">
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                Download PDF
+            </button>
+            <button class="action-btn btn-primary" onclick="downloadImage()" title="Download as PNG Image">
+                🖼️ Download Image
+            </button>
+            <button class="action-btn btn-secondary" onclick="window.close()">✕ Close</button>
+        </div>
+    </div>
+
+    <!-- Floating Print Button -->
+    <button id="floatingPrintBtn" onclick="window.print()">
+        🖨️ Save as PDF
+    </button>
+
+    <div class="pdf-wrapper" id="pdfContent"></div>
+
+    <script>
+        /* ------------------------------------------------
+           HELPERS
+        ------------------------------------------------ */
+        function e(s) { if (!s) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function fmtDOB(d) {
+            if (!d) return '';
+            try { return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }); }
+            catch (_) { return d; }
+        }
+
+        function skillTags(skills, tagCls) {
+            if (!skills) return '';
+            return skills.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean)
+                .map(s => `<span class="${tagCls}">${e(s)}</span>`).join('');
+        }
+
+        function photoHtml(data, imgCls, phCls) {
+            if (data.photoURL) {
+                return `<img src="${data.photoURL}" alt="Photo" class="${imgCls}" style="display:block;width:100%;height:100%;object-fit:cover;"><span class="${phCls}" style="display:none;">👤</span>`;
+            }
+            return `<img src="" alt="" class="${imgCls}" style="display:none;"><span class="${phCls}">👤</span>`;
+        }
+
+
+        /* ================================================
+           RENDER LOGIC
+        ================================================ */
+        const pdfDataStr = localStorage.getItem("pdfData");
+        const pdfContent = document.getElementById("pdfContent");
+
+        if (pdfDataStr && pdfContent) {
+            try {
+                const data = JSON.parse(pdfDataStr);
+                
+                // Apply custom font family if provided
+                if (data.fontFamily) {
+                    pdfContent.style.fontFamily = data.fontFamily;
+                }
+            } catch(e) {}
+        }
+
+
+        /* ================================================
+           THEME 1 — RESUME MODERN
+        ================================================ */
+        function applyBackgroundStyle(el, backgroundValue, imageUrl) {
+            if (!el) return;
+            if (imageUrl) {
+                el.style.backgroundImage = `url(${imageUrl})`;
+                el.style.backgroundSize = 'cover';
+                el.style.backgroundPosition = 'center';
+                el.style.backgroundRepeat = 'no-repeat';
+            } else if (backgroundValue) {
+                el.style.background = backgroundValue;
+            }
+        }
+
+        function renderResumeModern(d) {
+            const chips = [
+                d.mobile ? `<div class="rm-chip">📞 ${e(d.mobile)}</div>` : '',
+                d.email ? `<div class="rm-chip">✉ ${e(d.email)}</div>` : ''
+            ].join('');
+
+            // Sidebar sections
+            let sb = '';
+            if (d.aadhaar || d.roll) {
+                let it = '';
+                if (d.aadhaar) it += `<div class="rm-sb-item"><div class="rm-sb-lbl">Aadhaar No.</div><div class="rm-sb-val">${e(d.aadhaar)}</div></div>`;
+                if (d.roll) it += `<div class="rm-sb-item"><div class="rm-sb-lbl">Roll No.</div><div class="rm-sb-val">${e(d.roll)}</div></div>`;
+                sb += `<div class="rm-sb-sec"><div class="rm-sb-title">Identity</div>${it}</div>`;
+            }
+            if (d.skills) sb += `<div class="rm-sb-sec"><div class="rm-sb-title">Skills</div><div class="rm-tags">${skillTags(d.skills, 'rm-tag')}</div></div>`;
+            if (d.salary) sb += `<div class="rm-sb-sec"><div class="rm-sb-title">Salary / Income</div><span class="rm-salary">${e(d.salary)}</span></div>`;
+            if (d.gender || d.dob) {
+                let it = '';
+                if (d.gender) it += `<div class="rm-sb-item"><div class="rm-sb-lbl">Gender</div><div class="rm-sb-val">${e(d.gender)}</div></div>`;
+                if (d.dob) it += `<div class="rm-sb-item"><div class="rm-sb-lbl">Date of Birth</div><div class="rm-sb-val">${fmtDOB(d.dob)}</div></div>`;
+                sb += `<div class="rm-sb-sec"><div class="rm-sb-title">About Me</div>${it}</div>`;
+            }
+
+            // Main sections
+            let personal = '';
+            if (d.name) personal += `<div class="rm-iitem"><div class="rm-ilbl">Full Name</div><div class="rm-ival">${e(d.name)}</div></div>`;
+            if (d.mobile) personal += `<div class="rm-iitem"><div class="rm-ilbl">Mobile</div><div class="rm-ival">${e(d.mobile)}</div></div>`;
+            if (d.email) personal += `<div class="rm-iitem"><div class="rm-ilbl">Email</div><div class="rm-ival">${e(d.email)}</div></div>`;
+            if (d.address) personal += `<div class="rm-iitem rm-full"><div class="rm-ilbl">Address</div><div class="rm-ival">${e(d.address)}</div></div>`;
+            const personalSec = personal ? `<div class="rm-sec"><div class="rm-sec-title">Personal Details</div><div class="rm-grid">${personal}</div></div>` : '';
+
+            let pro = '';
+            if (d.company) pro += `<div class="rm-iitem"><div class="rm-ilbl">Company</div><div class="rm-ival">${e(d.company)}</div></div>`;
+            if (d.occupation) pro += `<div class="rm-iitem"><div class="rm-ilbl">Occupation</div><div class="rm-ival">${e(d.occupation)}</div></div>`;
+            const proSec = pro ? `<div class="rm-sec"><div class="rm-sec-title">Professional Info</div><div class="rm-grid">${pro}</div></div>` : '';
+
+            let fam = '';
+            if (d.father) fam += `<div class="rm-iitem"><div class="rm-ilbl">Father's Name</div><div class="rm-ival">${e(d.father)}</div></div>`;
+            if (d.mother) fam += `<div class="rm-iitem"><div class="rm-ilbl">Mother's Name</div><div class="rm-ival">${e(d.mother)}</div></div>`;
+            if (d.familyDesc) fam += `<div class="rm-iitem rm-full"><div class="rm-ilbl">About Family</div><div class="rm-ival" style="font-weight:400;color:#555;">${e(d.familyDesc)}</div></div>`;
+            const famSec = fam ? `<div class="rm-sec"><div class="rm-sec-title">Family Details</div><div class="rm-grid">${fam}</div></div>` : '';
+
+            const tagline = d.type === 'marriage' ? '💍 Marriage Biodata' : '📄 Professional Resume';
+
+            const resumeBackground = d.resumeBackground || "";
+            const resumeImage = d.resumeBackgroundImage || "";
+
+            return `<div class="rm-wrap">
+        <div class="rm-hero" id="resumeHero">
+            <div class="rm-photo">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+            <div class="rm-hero-info">
+                <h1>${e(d.name) || '—'}</h1>
+                <div class="rm-tagline">${tagline}</div>
+                <div class="rm-chips">${chips}</div>
+            </div>
+        </div>
+        <div class="rm-body">
+            <div class="rm-sidebar">${sb}</div>
+            <div class="rm-main">${personalSec}${proSec}${famSec}</div>
+        </div>
+        <div class="rm-footer">✨ Smart Biodata Builder &nbsp;|&nbsp; Professional Biodata & Resume Generator</div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           THEME 2 — RESUME DARK
+        ================================================ */
+        function renderResumeDark(d) {
+            const role = d.occupation || d.company || (d.type === 'marriage' ? 'Marriage Biodata' : 'Resume');
+            const skills = d.skills ? d.skills.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean) : [];
+
+            // Sidebar
+            let sb = `
+    <div class="rd-photo">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+    <div class="rd-sname">${e(d.name) || '—'}</div>
+    <div class="rd-srole">${e(role)}</div>
+    <div class="rd-div"></div>`;
+
+            if (d.mobile || d.email || d.address) {
+                let it = '';
+                if (d.mobile) it += `<div class="rd-sitem"><div class="rd-slbl">Phone</div><div class="rd-sval">${e(d.mobile)}</div></div>`;
+                if (d.email) it += `<div class="rd-sitem"><div class="rd-slbl">Email</div><div class="rd-sval">${e(d.email)}</div></div>`;
+                if (d.address) it += `<div class="rd-sitem"><div class="rd-slbl">Address</div><div class="rd-sval">${e(d.address)}</div></div>`;
+                sb += `<div class="rd-ssec"><div class="rd-stitle">Contact</div>${it}</div>`;
+            }
+            if (skills.length) {
+                sb += `<div class="rd-ssec"><div class="rd-stitle">Skills</div>${skills.map(s => `<div class="rd-skill-item"><span class="rd-dot"></span>${e(s)}</div>`).join('')}</div>`;
+            }
+            if (d.gender || d.dob) {
+                let it = '';
+                if (d.gender) it += `<div class="rd-sitem"><div class="rd-slbl">Gender</div><div class="rd-sval">${e(d.gender)}</div></div>`;
+                if (d.dob) it += `<div class="rd-sitem"><div class="rd-slbl">Date of Birth</div><div class="rd-sval">${fmtDOB(d.dob)}</div></div>`;
+                sb += `<div class="rd-ssec"><div class="rd-stitle">Personal</div>${it}</div>`;
+            }
+            if (d.salary) sb += `<div class="rd-ssec"><div class="rd-stitle">Salary / Income</div><span class="rd-sal">${e(d.salary)}</span></div>`;
+
+            // Main sections
+            let personal = '';
+            if (d.mobile) personal += `<div class="rd-mitem"><div class="rd-mlbl">Mobile</div><div class="rd-mval">${e(d.mobile)}</div></div>`;
+            if (d.email) personal += `<div class="rd-mitem"><div class="rd-mlbl">Email</div><div class="rd-mval">${e(d.email)}</div></div>`;
+            if (d.address) personal += `<div class="rd-mitem rd-mfull"><div class="rd-mlbl">Address</div><div class="rd-mval">${e(d.address)}</div></div>`;
+            const personalSec = personal ? `<div class="rd-msec"><div class="rd-mtitle">Personal Details</div><div class="rd-mgrid">${personal}</div></div>` : '';
+
+            let pro = '';
+            if (d.company) pro += `<div class="rd-mitem"><div class="rd-mlbl">Company</div><div class="rd-mval">${e(d.company)}</div></div>`;
+            if (d.occupation) pro += `<div class="rd-mitem"><div class="rd-mlbl">Occupation</div><div class="rd-mval">${e(d.occupation)}</div></div>`;
+            if (d.aadhaar) pro += `<div class="rd-mitem"><div class="rd-mlbl">Aadhaar</div><div class="rd-mval">${e(d.aadhaar)}</div></div>`;
+            if (d.roll) pro += `<div class="rd-mitem"><div class="rd-mlbl">Roll No.</div><div class="rd-mval">${e(d.roll)}</div></div>`;
+            const proSec = pro ? `<div class="rd-msec"><div class="rd-mtitle">Professional Info</div><div class="rd-mgrid">${pro}</div></div>` : '';
+
+            const skillBadges = skills.length
+                ? `<div class="rd-msec"><div class="rd-mtitle">Skills</div><div class="rd-sbadges">${skills.map(s => `<span class="rd-sbadge">${e(s)}</span>`).join('')}</div></div>`
+                : '';
+
+            let fam = '';
+            if (d.father) fam += `<div class="rd-mitem"><div class="rd-mlbl">Father</div><div class="rd-mval">${e(d.father)}</div></div>`;
+            if (d.mother) fam += `<div class="rd-mitem"><div class="rd-mlbl">Mother</div><div class="rd-mval">${e(d.mother)}</div></div>`;
+            if (d.familyDesc) fam += `<div class="rd-mitem rd-mfull"><div class="rd-mlbl">About Family</div><div class="rd-mval" style="font-weight:400;">${e(d.familyDesc)}</div></div>`;
+            const famSec = fam ? `<div class="rd-msec"><div class="rd-mtitle">Family Details</div><div class="rd-mgrid">${fam}</div></div>` : '';
+
+            return `<div class="rd-wrap">
+        <div class="rd-sidebar">${sb}</div>
+        <div class="rd-main">
+            <div class="rd-mname">${e(d.name) || '—'}</div>
+            <div class="rd-mrole">${e(role)}</div>
+            <div class="rd-sep"></div>
+            ${personalSec}${proSec}${skillBadges}${famSec}
+        </div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           THEME 3 — BIODATA CLASSIC (white + saffron)
+        ================================================ */
+        function renderBiodataClassic(d) {
+            function row(lbl, val) {
+                if (!val) return '';
+                return `<div class="bc-row"><span class="bc-rlbl">${lbl}</span><span class="bc-rsep">:</span><span class="bc-rval">${e(val)}</span></div>`;
+            }
+            const famBlock = (d.father || d.mother || d.familyDesc) ? `
+        <div class="bc-stitle">👨‍👩‍👧 Family Details</div>
+        ${row("Father's Name", d.father)}
+        ${row("Mother's Name", d.mother)}
+        ${d.familyDesc ? `<div class="bc-row"><span class="bc-rlbl">About Family</span><span class="bc-rsep">:</span><span class="bc-rval">${e(d.familyDesc)}</span></div>` : ''}
+    ` : '';
+            return `<div class="bc-wrap" id="biodataHero">
+        <div class="bc-ob"></div><div class="bc-ib"></div>
+        <span class="bc-c bc-c-tl">❧</span><span class="bc-c bc-c-tr">❧</span>
+        <span class="bc-c bc-c-bl">❧</span><span class="bc-c bc-c-br">❧</span>
+        <div class="bc-content">
+            <div class="bc-head">
+                <div class="bc-om">🙏 ॐ श्री गणेशाय नमः 🙏</div>
+                <div class="bc-hname">${e(d.name) || 'Biodata'}</div>
+                <div class="bc-hsub">${d.type === 'marriage' ? 'Marriage Biodata' : 'Biodata / Resume'}</div>
+            </div>
+            <div class="bc-hline"></div>
+            <div class="bc-brow">
+                <div class="bc-icol">
+                    <div class="bc-stitle">📋 Personal Details</div>
+                    ${row('Name', d.name)}${row('Date of Birth', fmtDOB(d.dob))}${row('Gender', d.gender)}
+                    ${row('Occupation', d.occupation)}${row('Skills / Education', d.skills)}
+                    ${row('Monthly Income', d.salary)}${row('Aadhaar No.', d.aadhaar)}${row('Roll No.', d.roll)}
+                </div>
+                <div class="bc-pcol">
+                    <div class="bc-pbox">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+                </div>
+            </div>
+            ${famBlock}
+            <div class="bc-stitle">📞 Contact Details</div>
+            ${row('Mobile', d.mobile)}${row('Email', d.email)}${row('Address', d.address)}
+            <div class="bc-foot">— ✦ Smart Biodata Builder ✦ —</div>
+        </div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           THEME 4 — BIODATA ROYAL (dark maroon + gold)
+        ================================================ */
+        function renderBiodataRoyal(d) {
+            function row(lbl, val) {
+                if (!val) return '';
+                return `<div class="br-row"><span class="br-rlbl">${lbl}</span><span class="br-rsep">:</span><span class="br-rval">${e(val)}</span></div>`;
+            }
+            const famBlock = (d.father || d.mother || d.familyDesc) ? `
+        <div class="br-stitle">Family Details</div>
+        ${row("Father's Name", d.father)}${row("Mother's Name", d.mother)}
+        ${d.familyDesc ? `<div class="br-row"><span class="br-rlbl">About Family</span><span class="br-rsep">:</span><span class="br-rval">${e(d.familyDesc)}</span></div>` : ''}
+    ` : '';
+            return `<div class="br-wrap" id="biodataHero">
+        <div class="br-cd br-tl"></div><div class="br-cd br-tr"></div>
+        <div class="br-cd br-bl"></div><div class="br-cd br-br"></div>
+        <div class="br-content">
+            <div class="br-head">
+                <div class="br-ganesh">🕉</div>
+                <div class="br-mantra">ॐ गणेशाय नमः</div>
+                <div class="br-gdiv"></div>
+            </div>
+            <div class="br-brow">
+                <div class="br-icol">
+                    <div class="br-stitle">Personal Details</div>
+                    ${row('Name', d.name)}${row('Date of Birth', fmtDOB(d.dob))}${row('Gender', d.gender)}
+                    ${row('Occupation', d.occupation)}${row('Skills / Education', d.skills)}
+                    ${row('Monthly Income', d.salary)}${row('Aadhaar No.', d.aadhaar)}${row('Roll No.', d.roll)}
+                    ${famBlock}
+                    <div class="br-stitle">Contact Details</div>
+                    ${row('Mobile', d.mobile)}${row('Email', d.email)}${row('Address', d.address)}
+                </div>
+                <div class="br-pcol">
+                    <div class="br-pbox">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+                </div>
+            </div>
+            <div class="br-gdiv" style="margin-top:18px;"></div>
+            <div class="br-foot">✦ Smart Biodata Builder ✦ Professional Biodata Generator ✦</div>
+        </div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           THEME 5 — BIODATA GOLDEN (cream + gold frame)
+        ================================================ */
+        function renderBiodataGolden(d) {
+            function row(lbl, val) {
+                if (!val) return '';
+                return `<div class="bg-row"><span class="bg-rlbl">${lbl}</span><span class="bg-rsep">:</span><span class="bg-rval">${e(val)}</span></div>`;
+            }
+            const famBlock = (d.father || d.mother || d.familyDesc) ? `
+        <div class="bg-dsep">◆ ◆ ◆</div>
+        <div class="bg-stitle">Family Details</div>
+        ${row("Father's Name", d.father)}${row("Mother's Name", d.mother)}
+        ${d.familyDesc ? `<div class="bg-row"><span class="bg-rlbl">About Family</span><span class="bg-rsep">:</span><span class="bg-rval">${e(d.familyDesc)}</span></div>` : ''}
+    ` : '';
+            return `<div class="bg-wrap" id="biodataHero">
+        <div class="bg-fo"></div><div class="bg-fi"></div><div class="bg-fi2"></div>
+        <span class="bg-c bg-tl">✦</span><span class="bg-c bg-tr">✦</span>
+        <span class="bg-c bg-bl">✦</span><span class="bg-c bg-br">✦</span>
+        <div class="bg-content">
+            <div class="bg-head">
+                <div class="bg-title">Biodata</div>
+                <div class="bg-sub">${d.type === 'marriage' ? 'Marriage Biodata' : 'Biodata / Resume'}</div>
+            </div>
+            <div class="bg-gline"></div>
+            <div class="bg-brow">
+                <div class="bg-icol">
+                    <div class="bg-stitle">Profile Details</div>
+                    ${row('Name', d.name)}${row('Date of Birth', fmtDOB(d.dob))}${row('Gender', d.gender)}
+                    ${row('Occupation', d.occupation)}${row('Skills / Education', d.skills)}
+                    ${row('Monthly Income', d.salary)}${row('Aadhaar No.', d.aadhaar)}${row('Roll No.', d.roll)}
+                </div>
+                <div class="bg-pcol">
+                    <div class="bg-pframe">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+                </div>
+            </div>
+            ${famBlock}
+            <div class="bg-dsep">◆ ◆ ◆</div>
+            <div class="bg-stitle">Contact Details</div>
+            ${row('Phone Number', d.mobile)}${row('Email', d.email)}${row('Address', d.address)}
+            <div class="bg-gline" style="margin-top:18px;"></div>
+            <div class="bg-foot">✦ Smart Biodata Builder ✦</div>
+        </div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           THEME 6 — CV MODERN + CV DARK
+        ================================================ */
+        /* Shared CV styles */
+        const CV_STYLES = `
+.cv-wrap { font-family:'Poppins',sans-serif; min-height:1100px; background:white; }
+.cv-hero-modern {
+    background:linear-gradient(135deg,#10b981 0%,#06b6d4 100%);
+    padding:28px 36px 22px; display:flex; align-items:center; gap:22px; position:relative; overflow:hidden;
+}
+.cv-hero-modern::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,0.07); }
+.cv-photo { width:90px; height:90px; border-radius:50%; border:3px solid rgba(255,255,255,0.6); overflow:hidden; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:1; }
+.cv-photo img  { width:100%; height:100%; object-fit:cover; }
+.cv-photo span { font-size:38px; }
+.cv-hero-info { color:white; z-index:1; flex:1; }
+.cv-hero-name { font-size:26px; font-weight:800; line-height:1.1; }
+.cv-hero-role { font-size:12px; opacity:0.75; margin-top:3px; }
+.cv-contact-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.cv-chip { background:rgba(255,255,255,0.2); border-radius:30px; padding:3px 10px; font-size:10px; font-weight:500; }
+.cv-body { display:grid; grid-template-columns:200px 1fr; }
+.cv-side { background:linear-gradient(180deg,#f0fdf4,#ecfeff); padding:20px 16px; border-right:2px solid #d1fae5; }
+.cv-main { padding:20px 22px; background:white; }
+.cv-side-sec { margin-bottom:18px; }
+.cv-side-title { font-size:8px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#10b981; margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid #d1fae5; }
+.cv-side-item { margin-bottom:7px; }
+.cv-side-lbl { font-size:8px; font-weight:600; color:#aaa; text-transform:uppercase; letter-spacing:0.5px; }
+.cv-side-val { font-size:11px; font-weight:500; color:#222; margin-top:1px; word-break:break-word; }
+.cv-skill-tag { display:inline-block; background:linear-gradient(135deg,#10b981,#06b6d4); color:white; font-size:9px; font-weight:600; padding:2px 8px; border-radius:20px; margin:2px 2px 0 0; }
+.cv-sec { margin-bottom:16px; }
+.cv-sec-title { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#06b6d4; margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid #d1fae5; }
+.cv-edu-item { margin-bottom:10px; display:flex; align-items:flex-start; gap:10px; }
+.cv-edu-dot { width:10px; height:10px; border-radius:50%; background:linear-gradient(135deg,#10b981,#06b6d4); flex-shrink:0; margin-top:3px; }
+.cv-edu-lbl { font-size:8.5px; font-weight:700; color:#10b981; text-transform:uppercase; letter-spacing:0.5px; }
+.cv-edu-val { font-size:11.5px; font-weight:600; color:#1a1a2e; }
+.cv-edu-sub { font-size:10px; color:#666; margin-top:1px; }
+.cv-exp-item { margin-bottom:12px; padding-left:12px; border-left:3px solid #10b981; }
+.cv-exp-role { font-size:12px; font-weight:700; color:#1a1a2e; }
+.cv-exp-company { font-size:10.5px; color:#10b981; font-weight:600; }
+.cv-exp-dur { font-size:9.5px; color:#999; margin:2px 0; }
+.cv-exp-desc { font-size:10.5px; color:#555; line-height:1.5; }
+.cv-proj-item { margin-bottom:10px; }
+.cv-proj-name { font-size:11.5px; font-weight:700; color:#1a1a2e; }
+.cv-proj-tech { display:inline-block; background:#f0fdf4; color:#10b981; font-size:9px; font-weight:600; padding:1px 7px; border-radius:10px; margin:2px 0; border:1px solid #d1fae5; }
+.cv-proj-desc { font-size:10.5px; color:#555; margin-top:2px; line-height:1.5; }
+.cv-footer { background:linear-gradient(135deg,#10b981,#06b6d4); color:white; text-align:center; padding:8px; font-size:9.5px; opacity:0.9; }
+`;
+
+        function renderCV(d, variant = 'modern') {
+            // inject styles once
+            if (!document.getElementById('cv-styles-injected')) {
+                const s = document.createElement('style');
+                s.id = 'cv-styles-injected';
+                s.textContent = CV_STYLES;
+                document.head.appendChild(s);
+            }
+
+            const skills = (d.technicalSkills || '').split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+            const softSk = (d.softSkills || '').split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+
+            // Side: education
+            let eduSide = '';
+            if (d.school10 || d.percent10) eduSide += `<div class="cv-side-item"><div class="cv-side-lbl">10th</div><div class="cv-side-val">${e(d.school10)} ${d.percent10 ? '· ' + e(d.percent10) : ''}</div></div>`;
+            if (d.school12 || d.percent12) eduSide += `<div class="cv-side-item"><div class="cv-side-lbl">12th/HSC</div><div class="cv-side-val">${e(d.school12)} ${d.percent12 ? '· ' + e(d.percent12) : ''}</div></div>`;
+            if (d.degree || d.gradPercent) eduSide += `<div class="cv-side-item"><div class="cv-side-lbl">${e(d.degree) || 'Degree'}</div><div class="cv-side-val">${e(d.university) || ''} ${d.gradPercent ? '· ' + e(d.gradPercent) : ''}</div></div>`;
+
+            // Skills
+            const skillTags = skills.map(s => `<span class="cv-skill-tag">${e(s)}</span>`).join('');
+            const softTags = softSk.map(s => `<span class="cv-skill-tag" style="background:linear-gradient(135deg,#7c3aed,#6366f1);">${e(s)}</span>`).join('');
+
+            // Main: experience
+            let expHtml = '';
+            if (d.exp1Company || d.exp1Role) {
+                expHtml += `<div class="cv-exp-item"><div class="cv-exp-role">${e(d.exp1Role)}</div><div class="cv-exp-company">${e(d.exp1Company)}</div><div class="cv-exp-dur">${e(d.exp1From)}${d.exp1To ? ' – ' + e(d.exp1To) : ''}</div>${d.exp1Desc ? `<div class="cv-exp-desc">${e(d.exp1Desc)}</div>` : ''}</div>`;
+            }
+            if (d.exp2Company || d.exp2Role) {
+                expHtml += `<div class="cv-exp-item"><div class="cv-exp-role">${e(d.exp2Role)}</div><div class="cv-exp-company">${e(d.exp2Company)}</div><div class="cv-exp-dur">${e(d.exp2From)}${d.exp2To ? ' – ' + e(d.exp2To) : ''}</div>${d.exp2Desc ? `<div class="cv-exp-desc">${e(d.exp2Desc)}</div>` : ''}</div>`;
+            }
+
+            // Projects
+            let projHtml = '';
+            if (d.proj1Name) projHtml += `<div class="cv-proj-item"><div class="cv-proj-name">${e(d.proj1Name)}</div>${d.proj1Tech ? `<span class="cv-proj-tech">${e(d.proj1Tech)}</span>` : ''}<div class="cv-proj-desc">${e(d.proj1Desc)}</div></div>`;
+            if (d.proj2Name) projHtml += `<div class="cv-proj-item"><div class="cv-proj-name">${e(d.proj2Name)}</div>${d.proj2Tech ? `<span class="cv-proj-tech">${e(d.proj2Tech)}</span>` : ''}<div class="cv-proj-desc">${e(d.proj2Desc)}</div></div>`;
+
+            // Education main
+            let eduMain = '';
+            if (d.school10) eduMain += `<div class="cv-edu-item"><div class="cv-edu-dot"></div><div><div class="cv-edu-lbl">10th</div><div class="cv-edu-val">${e(d.school10)}</div><div class="cv-edu-sub">${e(d.board10)} ${d.year10 ? '· ' + e(d.year10) : ''} ${d.percent10 ? '· ' + e(d.percent10) : ''}</div></div></div>`;
+            if (d.school12) eduMain += `<div class="cv-edu-item"><div class="cv-edu-dot"></div><div><div class="cv-edu-lbl">12th / HSC</div><div class="cv-edu-val">${e(d.school12)}</div><div class="cv-edu-sub">${e(d.board12)} ${d.year12 ? '· ' + e(d.year12) : ''} ${d.percent12 ? '· ' + e(d.percent12) : ''}</div></div></div>`;
+            if (d.degree) eduMain += `<div class="cv-edu-item"><div class="cv-edu-dot"></div><div><div class="cv-edu-lbl">Graduation</div><div class="cv-edu-val">${e(d.degree)} — ${e(d.university)}</div><div class="cv-edu-sub">${d.gradYear ? 'Batch ' + e(d.gradYear) : ''} ${d.gradPercent ? '· ' + e(d.gradPercent) : ''}</div></div></div>`;
+
+            const heroStyle = variant === 'dark' ? 'background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);' : '';
+            const sideStyle = variant === 'dark' ? 'background:linear-gradient(180deg,#0f172a,#1e293b);border-right:2px solid rgba(16,185,129,0.25);' : '';
+            const sideTextColor = variant === 'dark' ? 'color:rgba(255,255,255,0.8);' : '';
+            const mainStyle = variant === 'dark' ? 'background:#f8fafc;' : '';
+
+            return `<div class="cv-wrap" id="cvHero">
+        <div class="cv-hero-modern" style="${heroStyle}">
+            <div class="cv-photo">${d.photoURL ? `<img src="${d.photoURL}" alt="">` : '<span>👤</span>'}</div>
+            <div class="cv-hero-info">
+                <div class="cv-hero-name">${e(d.name) || '—'}</div>
+                <div class="cv-hero-role">${e(d.occupation) || e(d.degree) || 'Curriculum Vitae'}</div>
+                <div class="cv-contact-chips">
+                    ${d.mobile ? `<span class="cv-chip">📞 ${e(d.mobile)}</span>` : ''}
+                    ${d.email ? `<span class="cv-chip">✉ ${e(d.email)}</span>` : ''}
+                    ${d.linkedin ? `<span class="cv-chip">🔗 LinkedIn</span>` : ''}
+                </div>
+            </div>
+        </div>
+        <div class="cv-body">
+            <div class="cv-side" style="${sideStyle}">
+                ${d.objective ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Objective</div><div style="font-size:9.5px;color:${variant === 'dark' ? 'rgba(255,255,255,0.7)' : '#444'};line-height:1.5;">${e(d.objective)}</div></div>` : ''}
+                ${eduSide ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Education</div>${eduSide}</div>` : ''}
+                ${skillTags ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Tech Skills</div><div>${skillTags}</div></div>` : ''}
+                ${softTags ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Soft Skills</div><div>${softTags}</div></div>` : ''}
+                ${d.languages ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Languages</div><div style="font-size:10px;${sideTextColor}">${e(d.languages)}</div></div>` : ''}
+                ${d.hobbies ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Hobbies</div><div style="font-size:10px;${sideTextColor}">${e(d.hobbies)}</div></div>` : ''}
+                ${d.salary ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Expected CTC</div><div style="font-size:11px;font-weight:700;color:#10b981;">${e(d.salary)}</div></div>` : ''}
+                ${d.address ? `<div class="cv-side-sec"><div class="cv-side-title" style="${sideTextColor}">Address</div><div style="font-size:10px;${sideTextColor}">${e(d.address)}</div></div>` : ''}
+            </div>
+            <div class="cv-main" style="${mainStyle}">
+                ${eduMain ? `<div class="cv-sec"><div class="cv-sec-title">🎓 Education</div>${eduMain}</div>` : ''}
+                ${expHtml ? `<div class="cv-sec"><div class="cv-sec-title">💼 Work Experience</div>${expHtml}</div>` : ''}
+                ${projHtml ? `<div class="cv-sec"><div class="cv-sec-title">🚀 Projects</div>${projHtml}</div>` : ''}
+                ${d.certifications ? `<div class="cv-sec"><div class="cv-sec-title">🏅 Certifications</div><div style="font-size:11px;color:#444;line-height:1.7;">${e(d.certifications)}</div></div>` : ''}
+            </div>
+        </div>
+        <div class="cv-footer">✨ Smart Biodata Builder | Professional CV Generator</div>
+    </div>`;
+        }
+
+
+        /* ================================================
+           MAIN LOADER
+        ================================================ */
+        document.addEventListener('DOMContentLoaded', function () {
+            const raw = localStorage.getItem("pdfData");
+
+            if (!raw) {
+                document.getElementById("loadingOverlay").innerHTML =
+                    '<div style="text-align:center;color:white;padding:40px;">' +
+                    '<div style="font-size:52px;margin-bottom:16px;">😕</div>' +
+                    '<h2 style="margin-bottom:10px;font-family:Poppins,sans-serif;">No Data Found</h2>' +
+                    '<p style="opacity:0.8;margin-bottom:24px;font-family:Poppins,sans-serif;">Please fill the form first.</p>' +
+                    '<a href="index.html" style="background:white;color:#6a11cb;padding:12px 28px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Poppins,sans-serif;">← Go Back</a>' +
+                    '</div>';
+                return;
+            }
+
+            const data = JSON.parse(raw);
+            const theme = data.theme || (data.type === 'resume' ? 'resume-modern' : 'biodata-classic');
+
+            let html = '';
+            switch (theme) {
+                case 'resume-modern': html = renderResumeModern(data); break;
+                case 'resume-dark': html = renderResumeDark(data); break;
+                case 'biodata-classic': html = renderBiodataClassic(data); break;
+                case 'biodata-royal': html = renderBiodataRoyal(data); break;
+                case 'biodata-golden': html = renderBiodataGolden(data); break;
+                case 'cv-modern': html = renderCV(data, 'modern'); break;
+                case 'cv-dark': html = renderCV(data, 'dark'); break;
+                case 'minutes-standard': html = renderMeetingMinutes(data); break;
+                case 'performance-standard': html = renderPerformanceReview(data); break;
+                case 'memo-standard': html = renderMemo(data); break;
+                case 'recommendation-standard': html = renderRecommendation(data); break;
+                case 'invoice-standard': html = renderInvoice(data); break;
+                case 'leave-standard': html = renderLeaveRequest(data); break;
+                case 'proposal-standard': html = renderProposal(data); break;
+                case 'sop-standard': html = renderSOP(data); break;
+                case 'certificate-standard': html = renderCertificate(data); break;
+                case 'nda-standard': html = renderNDA(data); break;
+                case 'offer-letter-standard': html = renderOfferLetter(data); break;
+                case 'receipt-standard': html = renderReceipt(data); break;
+                case 'id-card-standard': html = renderIDCard(data); break;
+                case 'experience-standard': html = renderExperience(data); break;
+                case 'ticket-standard': html = renderTicket(data); break;
+                case 'timetable-standard': html = renderTimetable(data); break;
+                case 'lesson-plan-standard': html = renderLessonPlan(data); break;
+                case 'report-standard': html = renderReportCard(data); break;
+                case 'notice-standard': html = renderSchoolNotice(data); break;
+                case 'fee-receipt-standard': html = renderFeeReceipt(data); break;
+                case 'tc-standard': html = renderTransferCertificate(data); break;
+                default:
+                    if (data.type === 'cv') html = renderCV(data, 'modern');
+                    else if (data.type === 'meeting-minutes') html = renderMeetingMinutes(data);
+                    else if (data.type === 'performance-review') html = renderPerformanceReview(data);
+                    else if (data.type === 'memo') html = renderMemo(data);
+                    else if (data.type === 'recommendation') html = renderRecommendation(data);
+                    else if (data.type === 'invoice') html = renderInvoice(data);
+                    else if (data.type === 'leave-request') html = renderLeaveRequest(data);
+                    else if (data.type === 'proposal') html = renderProposal(data);
+                    else if (data.type === 'sop') html = renderSOP(data);
+                    else if (data.type === 'certificate') html = renderCertificate(data);
+                    else if (data.type === 'nda') html = renderNDA(data);
+                    else if (data.type === 'offer-letter') html = renderOfferLetter(data);
+                    else if (data.type === 'receipt') html = renderReceipt(data);
+                    else if (data.type === 'id-card') html = renderIDCard(data);
+                    else if (data.type === 'experience') html = renderExperience(data);
+                    else if (data.type === 'ticket') html = renderTicket(data);
+                    else if (data.type === 'timetable') html = renderTimetable(data);
+                    else if (data.type === 'lesson-plan') html = renderLessonPlan(data);
+                    else if (data.type === 'report-card') html = renderReportCard(data);
+                    else if (data.type === 'school-notice') html = renderSchoolNotice(data);
+                    else if (data.type === 'fee-receipt') html = renderFeeReceipt(data);
+                    else if (data.type === 'transfer-certificate') html = renderTransferCertificate(data);
+                    else html = renderResumeModern(data);
+            }
+
+            document.getElementById("pdfContent").innerHTML = html;
+
+            const hero = document.getElementById("resumeHero");
+            if (hero) {
+                applyBackgroundStyle(hero, data.resumeBackground || "", data.resumeBackgroundImage || "");
+            }
+
+            const biodataHero = document.getElementById("biodataHero");
+            if (biodataHero) {
+                applyBackgroundStyle(biodataHero, data.biodataBackground || "", data.biodataBackgroundImage || "");
+            }
+
+            const names = {
+                'resume-modern': '🎨 Modern Gradient Resume',
+                'resume-dark': '👤 Dark Professional Resume',
+                'biodata-classic': '🏺 Classic Biodata',
+                'biodata-royal': '👑 Royal Dark Biodata',
+                'biodata-golden': '✨ Golden Elegant Biodata',
+                'cv-modern': '💻 Modern Teal CV',
+                'cv-dark': '🌙 Dark Professional CV'
+            };
+            document.getElementById("screenTitle").textContent = names[theme] || '🎨 Your PDF is Ready!';
+
+            document.getElementById("loadingOverlay").style.display = "none";
+            document.getElementById("screenHeader").style.display = "block";
+
+            // ── Apply selected border frame ──
+            const borderPresets = {
+                "none": "",
+                "simple-black": "border: 8px solid #222;",
+                "gold-double": "border: 6px double #b8860b; outline: 2px solid #daa520; outline-offset: -12px;",
+                "rose-floral": "border: 10px solid #e91e8c; border-image: repeating-linear-gradient(45deg,#e91e8c,#f472b6 10px,#e91e8c 20px) 10;",
+                "royal-blue": "border: 8px solid #1e40af; box-shadow: inset 0 0 0 4px #60a5fa;",
+                "maroon-gold": "border: 10px solid #7f1d1d; box-shadow: inset 0 0 0 3px #d4af37, inset 0 0 0 6px #7f1d1d;",
+                "green-nature": "border: 8px solid #166534; border-image: repeating-linear-gradient(0deg,#166534,#4ade80 8px,#166534 16px) 8;",
+                "purple-glow": "border: 8px solid #7c3aed; box-shadow: 0 0 20px rgba(124,58,237,0.55), inset 0 0 0 4px #c4b5fd;",
+                "dots-border": "border: 6px dotted #555; outline: 3px dotted #aaa; outline-offset: -14px;"
+            };
+
+            const selectedBorder = data.border || localStorage.getItem("selectedBorder") || "none";
+            let borderCss = borderPresets[selectedBorder] || "";
+
+            // AI-custom border overrides preset
+            if (selectedBorder === "ai-custom-border") {
+                borderCss = localStorage.getItem("aiBorderCss") || "";
+            }
+
+            if (borderCss) {
+                const wrapper = document.getElementById("pdfContent");
+                // Apply inline — split into individual style properties
+                borderCss.split(";").forEach(rule => {
+                    const [prop, ...vals] = rule.split(":");
+                    if (!prop || !vals.length) return;
+                    const camel = prop.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+                    try { wrapper.style[camel] = vals.join(":").trim(); } catch (_) { }
+                });
+                // Override border-radius to keep wrapper styled
+                wrapper.style.borderRadius = "4px";
+                wrapper.style.overflow = "visible";
+            }
+
+            // ── Generate unique QR code & Upload to Cloud ──
+            setTimeout(async () => {
+                if (data.includeQrCode !== false) {
+                    try {
+                        // Assign a permanent docId if none exists
+                        if (!data.docId) {
+                            data.docId = (Date.now().toString(36) + Math.random().toString(36).substr(2, 5)).toUpperCase();
+                            // Update local storage so future edits keep the same ID
+                            localStorage.setItem('pdfData', JSON.stringify(data));
+                        }
+
+                        const docId = data.docId;
+
+                        // Wait for firebase.js to initialize window.uploadPublicDocument
+                        let retries = 0;
+                        while (typeof window.uploadPublicDocument !== 'function' && retries < 20) {
+                            await new Promise(r => setTimeout(r, 100));
+                            retries++;
+                        }
+
+                        // Upload to Firestore for public viewing
+                        let uploadSuccess = false;
+                        if (typeof window.uploadPublicDocument === 'function') {
+                            uploadSuccess = await window.uploadPublicDocument(docId, data);
+                        } else {
+                            console.warn("window.uploadPublicDocument is still not defined after waiting.");
+                        }
+
+                        // Generate View URL for the QR Code
+                        const baseURL = window.location.origin + window.location.pathname.replace('pdf.html', 'view.html');
+                        const qrText = `${baseURL}?id=${docId}`;
+
+                        const qrWrap = document.createElement('div');
+                        qrWrap.className = 'pdf-qr-wrap';
+                        
+                        if (uploadSuccess) {
+                            qrWrap.innerHTML = '<div id="qrCodeCanvas"></div><div class="pdf-qr-label">Smart Biodata Builder</div>';
+                            document.getElementById('pdfContent').appendChild(qrWrap);
+                            new QRCode(document.getElementById('qrCodeCanvas'), {
+                                text: qrText,
+                                width: 72,
+                                height: 72,
+                                colorDark: '#1a1a2e',
+                                colorLight: '#ffffff',
+                                correctLevel: QRCode.CorrectLevel.M
+                            });
+                        } else {
+                            // Suppress QR code to avoid 404 scans on mobile, or display a subtle warning
+                            qrWrap.innerHTML = '<div style="font-size:8px; color:#aaa; text-align:center; padding: 4px; max-width:72px;">QR Unavailable</div>';
+                            document.getElementById('pdfContent').appendChild(qrWrap);
+                        }
+                    } catch (err) {
+                        console.warn('QR generation skipped:', err);
+                    }
+                }
+
+                // ── WATERMARK LOGIC ──
+                const isPremium = localStorage.getItem("premium") === "true";
+                if (!isPremium) {
+                    const wm = document.createElement('div');
+                    wm.className = 'pdf-watermark';
+                    wm.innerHTML = 'Created with <b>Smart Biodata Builder</b> (Free Version)';
+                    document.getElementById('pdfContent').appendChild(wm);
+                }
+
+                // Auto-print — skip in preview mode
+                const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+                if (!isPreview) {
+                    // Wait for fonts, then print
+                    document.fonts.ready.then(() => setTimeout(() => window.print(), 300));
+                }
+            }, 200);
+        });
+
+        function renderMeetingMinutes(d) {
+            const formatList = (str) => {
+                if (!str) return '<i>None</i>';
+                return str.split(',').map(s => s.trim()).filter(s => s).join(', ');
+            };
+            const formatLines = (str) => {
+                if (!str) return '<i>None</i>';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Poppins', sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333;">
+        <div style="text-align: center; border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="margin: 0; font-size: 28px; color: #1a0a3a;">Meeting Minutes</h1>
+            <h2 style="margin: 8px 0 0; font-size: 20px; color: #555;">${d.meetingTitle || 'Untitled Meeting'}</h2>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+            <div><strong>Date:</strong> ${d.meetingDate || '-'}</div>
+            <div><strong>Time:</strong> ${d.meetingTime || '-'}</div>
+            <div><strong>Location:</strong> ${d.meetingLocation || '-'}</div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Attendees</h3>
+            <p style="margin: 0;">${formatList(d.attendees)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Absentees</h3>
+            <p style="margin: 0;">${formatList(d.absentees)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Agenda</h3>
+            <p style="margin: 0;">${formatLines(d.agenda)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Discussion Points</h3>
+            <p style="margin: 0;">${formatLines(d.discussionPoints)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Action Items</h3>
+            <p style="margin: 0;">${formatLines(d.actionItems)}</p>
+        </div>
+    </div>
+    `;
+        }
+
+        function renderPerformanceReview(d) {
+            const formatLines = (str) => {
+                if (!str) return '<i>None</i>';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Poppins', sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333;">
+        <div style="text-align: center; border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="margin: 0; font-size: 28px; color: #1a0a3a;">Employee Performance Review</h1>
+            <h2 style="margin: 8px 0 0; font-size: 16px; color: #777;">Review Period: ${d.reviewPeriod || '-'}</h2>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 30px; line-height: 1.6;">
+            <div style="flex: 1;">
+                <div><strong>Employee Name:</strong> ${d.employeeName || '-'}</div>
+                <div><strong>Job Title:</strong> ${d.employeeRole || '-'}</div>
+                <div><strong>Department:</strong> ${d.department || '-'}</div>
+            </div>
+            <div style="flex: 1; text-align: right;">
+                <div><strong>Manager Name:</strong> ${d.managerName || '-'}</div>
+                <div><strong>Manager Title:</strong> ${d.managerRole || '-'}</div>
+                <div style="margin-top: 8px;">
+                    <span style="background: #11cb6a; color: white; padding: 4px 12px; border-radius: 20px; font-weight: bold;">Rating: ${d.overallRating || 'N/A'}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Key Achievements</h3>
+            <p style="margin: 0; line-height: 1.6;">${formatLines(d.achievements)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Strengths & Skills</h3>
+            <p style="margin: 0; line-height: 1.6;">${formatLines(d.strengths)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Areas for Improvement</h3>
+            <p style="margin: 0; line-height: 1.6;">${formatLines(d.improvements)}</p>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px;">Goals for Next Review Period</h3>
+            <p style="margin: 0; line-height: 1.6;">${formatLines(d.nextGoals)}</p>
+        </div>
+
+        <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+            <div style="border-top: 1px solid #333; width: 40%; text-align: center; padding-top: 8px;">
+                Employee Signature<br><br><span style="font-size: 12px; color: #777;">Date: ________________</span>
+            </div>
+            <div style="border-top: 1px solid #333; width: 40%; text-align: center; padding-top: 8px;">
+                Manager Signature<br><br><span style="font-size: 12px; color: #777;">Date: ________________</span>
+            </div>
+        </div>
+    </div>
+    `;
+        }
+
+        function renderMemo(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 50px; background: white; min-height: 1100px; color: #000;">
+        <div style="text-align: center; border-bottom: 3px solid #000; padding-bottom: 20px; margin-bottom: 40px;">
+            <h1 style="margin: 0; font-size: 42px; font-weight: bold; text-transform: uppercase; letter-spacing: 4px;">MEMORANDUM</h1>
+        </div>
+        
+        <div style="font-size: 18px; line-height: 2; margin-bottom: 40px; border-bottom: 1px solid #ccc; padding-bottom: 20px;">
+            <div style="display: flex;">
+                <div style="width: 120px; font-weight: bold; text-transform: uppercase;">TO:</div>
+                <div style="flex: 1;">${d.memoTo || '-'}</div>
+            </div>
+            <div style="display: flex;">
+                <div style="width: 120px; font-weight: bold; text-transform: uppercase;">FROM:</div>
+                <div style="flex: 1;">${d.memoFrom || '-'}</div>
+            </div>
+            <div style="display: flex;">
+                <div style="width: 120px; font-weight: bold; text-transform: uppercase;">DATE:</div>
+                <div style="flex: 1;">${d.memoDate || '-'}</div>
+            </div>
+            <div style="display: flex;">
+                <div style="width: 120px; font-weight: bold; text-transform: uppercase;">SUBJECT:</div>
+                <div style="flex: 1;">${d.memoSubject || '-'}</div>
+            </div>
+        </div>
+
+        <div style="font-size: 16px; line-height: 1.8; text-align: justify; padding: 0 10px;">
+            ${formatLines(d.memoBody)}
+        </div>
+    </div>
+    `;
+        }
+
+        function renderRecommendation(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 50px; background: white; min-height: 1100px; color: #000;">
+        <div style="margin-bottom: 40px; font-size: 16px;">
+            ${d.dateStr || ''}<br><br>
+            ${formatLines(d.recipientInfo) || ''}
+        </div>
+        
+        <div style="font-size: 16px; font-weight: bold; margin-bottom: 25px;">
+            ${d.salutation || 'To Whom It May Concern:'}
+        </div>
+
+        <div style="font-size: 16px; line-height: 1.8; text-align: justify; margin-bottom: 40px;">
+            ${formatLines(d.letterBody)}
+        </div>
+        
+        <div style="font-size: 16px; line-height: 1.5; margin-top: 60px;">
+            Sincerely,<br><br><br>
+            <strong>${d.senderName || '-'}</strong><br>
+            ${d.senderRole || ''}<br>
+            ${d.senderCompany || ''}<br>
+            ${d.senderEmail || ''}<br>
+            ${d.senderPhone || ''}
+        </div>
+    </div>
+    `;
+        }
+
+        function renderInvoice(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            let itemsHtml = '';
+            let subtotal = 0;
+            if (d.itemsList) {
+                const lines = d.itemsList.split('\\n');
+                lines.forEach(line => {
+                    if (!line.trim()) return;
+                    const parts = line.split('|').map(p => p.trim());
+                    const desc = parts[0] || '';
+                    const qty = parseFloat(parts[1]) || 0;
+                    const price = parseFloat(parts[2]) || 0;
+                    const total = qty * price;
+                    subtotal += total;
+                    itemsHtml += `
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 8px;">${desc}</td>
+                    <td style="padding: 12px 8px; text-align: center;">${qty}</td>
+                    <td style="padding: 12px 8px; text-align: right;">${d.currency}${price.toFixed(2)}</td>
+                    <td style="padding: 12px 8px; text-align: right;">${d.currency}${total.toFixed(2)}</td>
+                </tr>
+            `;
+                });
+            }
+
+            const taxRate = parseFloat(d.taxRate) || 0;
+            const taxAmount = (subtotal * taxRate) / 100;
+            const grandTotal = subtotal + taxAmount;
+
+            return `
+    <div style="font-family: 'Poppins', sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 30px;">
+            <div>
+                <h1 style="margin: 0; font-size: 36px; color: #11cb6a; text-transform: uppercase;">INVOICE</h1>
+                <div style="margin-top: 10px; color: #555;">
+                    <strong>Invoice #:</strong> ${d.invoiceNumber || '-'}<br>
+                    <strong>Date:</strong> ${d.invoiceDate || '-'}<br>
+                    <strong>Due Date:</strong> ${d.dueDate || '-'}
+                </div>
+            </div>
+            <div style="text-align: right; font-size: 14px; line-height: 1.5; color: #555;">
+                <strong style="font-size: 18px; color: #333;">${d.billerName || '-'}</strong><br>
+                ${formatLines(d.billerAddress)}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 40px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+            <strong style="color: #11cb6a;">Billed To:</strong><br>
+            <strong style="font-size: 16px; color: #333;">${d.clientName || '-'}</strong><br>
+            <div style="font-size: 14px; color: #555; margin-top: 5px;">${formatLines(d.clientAddress)}</div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+            <thead>
+                <tr style="background: #11cb6a; color: white;">
+                    <th style="padding: 12px 8px; text-align: left;">Description</th>
+                    <th style="padding: 12px 8px; text-align: center; width: 100px;">Qty</th>
+                    <th style="padding: 12px 8px; text-align: right; width: 120px;">Price</th>
+                    <th style="padding: 12px 8px; text-align: right; width: 120px;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${itemsHtml || '<tr><td colspan="4" style="text-align:center; padding: 20px;">No items added</td></tr>'}
+            </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: flex-end;">
+            <div style="width: 300px;">
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                    <span>Subtotal:</span>
+                    <span>${d.currency}${subtotal.toFixed(2)}</span>
+                </div>
+                ${taxRate > 0 ? `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                    <span>Tax (${taxRate}%):</span>
+                    <span>${d.currency}${taxAmount.toFixed(2)}</span>
+                </div>
+                ` : ''}
+                <div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 20px; font-weight: bold; color: #11cb6a;">
+                    <span>Total:</span>
+                    <span>${d.currency}${grandTotal.toFixed(2)}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 80px; text-align: center; font-size: 12px; color: #888;">
+            Thank you for your business!
+        </div>
+    </div>
+    `;
+        }
+
+        function renderLeaveRequest(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 50px; background: white; min-height: 1100px; color: #000; line-height: 1.6;">
+        <div style="margin-bottom: 30px;">
+            ${d.currentDate || ''}
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <strong>To:</strong><br>
+            ${d.managerName || 'Manager'}<br>
+            ${d.managerRole || ''}
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <strong>From:</strong><br>
+            ${d.employeeName || 'Employee'}<br>
+            ${d.employeeRole || ''}
+        </div>
+        
+        <div style="font-weight: bold; margin-bottom: 30px; text-decoration: underline;">
+            Subject: Leave Request - ${d.leaveType || 'Leave'}
+        </div>
+
+        <div style="margin-bottom: 25px; text-align: justify;">
+            Dear ${d.managerName || 'Manager'},
+        </div>
+        
+        <div style="margin-bottom: 20px; text-align: justify;">
+            I am writing to formally request a <strong>${d.leaveType || 'leave'}</strong> starting from <strong>${d.startDate || '-'}</strong> to <strong>${d.endDate || '-'}</strong>.
+        </div>
+        
+        <div style="margin-bottom: 25px; text-align: justify;">
+            <strong>Reason for Leave:</strong><br>
+            ${formatLines(d.leaveReason)}
+        </div>
+        
+        ${d.handoverDetails ? `
+        <div style="margin-bottom: 25px; text-align: justify;">
+            <strong>Handover & Contact Information:</strong><br>
+            ${formatLines(d.handoverDetails)}
+        </div>
+        ` : ''}
+
+        <div style="margin-bottom: 40px; text-align: justify;">
+            I will ensure that all pending work is completed or handed over appropriately before my departure. Thank you for considering my application.
+        </div>
+        
+        <div style="margin-top: 50px;">
+            Sincerely,<br><br><br>
+            <strong>${d.employeeName || '-'}</strong><br>
+            ${d.employeeRole || ''}
+        </div>
+    </div>
+    `;
+        }
+
+        function renderProposal(d) {
+            const formatLines = (str) => {
+                if (!str) return '<i>None</i>';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Poppins', sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333;">
+        <div style="text-align: center; border-bottom: 3px solid #6a11cb; padding-bottom: 30px; margin-bottom: 40px;">
+            <h1 style="margin: 0; font-size: 38px; color: #1a0a3a; text-transform: uppercase;">Project Proposal</h1>
+            <h2 style="margin: 10px 0 0; font-size: 22px; color: #6a11cb;">${d.projectTitle || 'Untitled Project'}</h2>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 40px; border-left: 4px solid #6a11cb;">
+            <div>
+                <div style="font-size: 12px; color: #777; text-transform: uppercase;">Prepared For</div>
+                <div style="font-size: 18px; font-weight: bold; color: #333;">${d.clientName || '-'}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: #777; text-transform: uppercase;">Date</div>
+                <div style="font-size: 16px; color: #333;">${d.proposalDate || '-'}</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 35px;">
+            <h3 style="color: #6a11cb; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 15px;">1. Executive Summary</h3>
+            <p style="margin: 0; line-height: 1.7; text-align: justify;">${formatLines(d.executiveSummary)}</p>
+        </div>
+
+        <div style="margin-bottom: 35px;">
+            <h3 style="color: #6a11cb; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 15px;">2. Scope of Work</h3>
+            <p style="margin: 0; line-height: 1.7; text-align: justify;">${formatLines(d.scopeOfWork)}</p>
+        </div>
+
+        <div style="margin-bottom: 35px;">
+            <h3 style="color: #6a11cb; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 15px;">3. Timeline & Milestones</h3>
+            <p style="margin: 0; line-height: 1.7; text-align: justify;">${formatLines(d.timeline)}</p>
+        </div>
+
+        <div style="margin-bottom: 35px;">
+            <h3 style="color: #6a11cb; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 15px;">4. Budget & Pricing</h3>
+            <p style="margin: 0; line-height: 1.7; text-align: justify;">${formatLines(d.budget)}</p>
+        </div>
+
+        <div style="margin-top: 60px; padding-top: 20px; border-top: 2px solid #eee; display: flex; justify-content: space-between;">
+            <div>
+                <div style="font-size: 12px; color: #777; text-transform: uppercase;">Prepared By</div>
+                <div style="font-size: 16px; font-weight: bold; color: #333;">${d.preparedBy || '-'}</div>
+                <div style="font-size: 14px; color: #555;">${d.contactInfo || ''}</div>
+            </div>
+        </div>
+    </div>
+    `;
+        }
+
+        function renderSOP(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br><br>');
+            };
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 50px; background: white; min-height: 1100px; color: #000; line-height: 2;">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="margin: 0; font-size: 24px; font-weight: bold; text-transform: uppercase;">Statement of Purpose</h1>
+        </div>
+        
+        <div style="margin-bottom: 40px; font-size: 16px;">
+            <strong>Applicant Name:</strong> ${d.applicantName || '-'}<br>
+            <strong>University:</strong> ${d.universityName || '-'}<br>
+            <strong>Program:</strong> ${d.programName || '-'}<br>
+            <strong>Term:</strong> ${d.applicationTerm || '-'}<br>
+            ${d.applicantEmail ? `<strong>Email:</strong> ${d.applicantEmail}<br>` : ''}
+            ${d.applicantPhone ? `<strong>Phone:</strong> ${d.applicantPhone}<br>` : ''}
+        </div>
+
+        <div style="font-size: 16px; text-align: justify; margin-bottom: 40px; white-space: pre-line;">
+            ${d.sopBody || ''}
+        </div>
+    </div>
+    `;
+        }
+
+        function renderCertificate(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            // Check if landscape is requested
+            const width = d.landscape ? '100%' : '100%';
+            const minHeight = d.landscape ? '750px' : '1100px';
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 40px; background: white; min-height: ${minHeight}; width: ${width}; color: #1a1a1a; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 15px solid #11cb6a; box-sizing: border-box; position: relative;">
+        
+        <div style="position: absolute; top: 10px; bottom: 10px; left: 10px; right: 10px; border: 2px solid #11cb6a; pointer-events: none;"></div>
+
+        <div style="text-align: center; margin-bottom: 30px; margin-top: 50px;">
+            <h1 style="margin: 0; font-size: 52px; font-weight: bold; text-transform: uppercase; color: #11cb6a; letter-spacing: 2px;">
+                ${d.certTitle || 'Certificate'}
+            </h1>
+            <p style="margin: 15px 0 0; font-size: 22px; font-style: italic; color: #555;">
+                ${d.certSubtitle || 'This is proudly presented to'}
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="margin: 0; font-size: 48px; font-weight: normal; border-bottom: 2px solid #ccc; display: inline-block; padding: 0 40px 10px; color: #000;">
+                ${d.recipientName || 'Recipient Name'}
+            </h2>
+        </div>
+
+        <div style="text-align: center; font-size: 20px; line-height: 1.8; max-width: 800px; margin-bottom: 50px; color: #333;">
+            ${formatLines(d.certDescription) || ''}
+        </div>
+        
+        <div style="width: 100%; display: flex; justify-content: space-around; margin-top: 50px; padding: 0 40px; box-sizing: border-box;">
+            <div style="text-align: center; width: 250px;">
+                <div style="border-bottom: 1px solid #000; padding-bottom: 5px; font-size: 18px;">
+                    ${d.certDate || 'Date'}
+                </div>
+                <div style="font-size: 16px; margin-top: 5px; color: #555;">Date</div>
+            </div>
+            
+            <div style="text-align: center; width: 250px;">
+                <div style="border-bottom: 1px solid #000; padding-bottom: 5px; font-size: 18px;">
+                    ${d.sig1Name || ''}
+                </div>
+                <div style="font-size: 16px; margin-top: 5px; color: #555;">${d.sig1Title || 'Signature'}</div>
+            </div>
+            
+            ${d.sig2Name ? `
+            <div style="text-align: center; width: 250px;">
+                <div style="border-bottom: 1px solid #000; padding-bottom: 5px; font-size: 18px;">
+                    ${d.sig2Name}
+                </div>
+                <div style="font-size: 16px; margin-top: 5px; color: #555;">${d.sig2Title || 'Signature'}</div>
+            </div>
+            ` : ''}
+        </div>
+    </div>
+    `;
+        }
+
+        function renderTimetable(d) {
+            const slots = d.timeSlots ? d.timeSlots.split(',').map(s => s.trim()) : [];
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            const dayData = [d.monday, d.tuesday, d.wednesday, d.thursday, d.friday].map(val => val ? val.split(',').map(s => s.trim()) : []);
+
+            let theadHtml = '<th style="padding: 15px; border: 1px solid #ddd; background: #11cb6a; color: white;">Day / Time</th>';
+            slots.forEach(slot => {
+                theadHtml += `<th style="padding: 15px; border: 1px solid #ddd; background: #11cb6a; color: white;">${slot}</th>`;
+            });
+
+            let tbodyHtml = '';
+            days.forEach((day, i) => {
+                tbodyHtml += `<tr><td style="padding: 15px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">${day}</td>`;
+                slots.forEach((_, j) => {
+                    const subject = dayData[i][j] || '-';
+                    tbodyHtml += `<td style="padding: 15px; border: 1px solid #ddd; text-align: center;">${subject}</td>`;
+                });
+                tbodyHtml += '</tr>';
+            });
+
+            const width = d.landscape ? '100%' : '100%';
+            const minHeight = d.landscape ? '750px' : '1100px';
+
+            return `
+    <div style="font-family: 'Poppins', sans-serif; padding: 40px; background: white; min-height: ${minHeight}; width: ${width}; color: #333; box-sizing: border-box;">
+        <div style="text-align: center; margin-bottom: 40px; border-bottom: 3px solid #11cb6a; padding-bottom: 20px;">
+            <h1 style="margin: 0; font-size: 36px; color: #1a0a3a; text-transform: uppercase;">Class Timetable</h1>
+            <h2 style="margin: 10px 0 0; font-size: 20px; color: #555;">${d.schoolName || 'School Name'}</h2>
+            <h3 style="margin: 5px 0 0; font-size: 18px; color: #777;">${d.className || 'Class Section'}</h3>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
+            <thead>
+                <tr>${theadHtml}</tr>
+            </thead>
+            <tbody>
+                ${tbodyHtml}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 50px; text-align: center; font-size: 12px; color: #888;">
+            Generated by Smart Biodata Builder
+        </div>
+    </div>
+    `;
+        }
+
+        function renderNDA(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 50px; background: white; min-height: 1100px; color: #000; line-height: 1.8; text-align: justify;">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Non-Disclosure Agreement</h1>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            This Non-Disclosure Agreement (the "Agreement") is entered into as of <strong>${d.effectiveDate || '[Date]'}</strong> (the "Effective Date") by and between:
+        </div>
+        
+        <div style="margin-bottom: 20px; padding-left: 20px;">
+            <strong>Disclosing Party:</strong><br>
+            ${d.partyAName || '-'}<br>
+            ${formatLines(d.partyAAddress)}
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            AND
+        </div>
+        
+        <div style="margin-bottom: 30px; padding-left: 20px;">
+            <strong>Receiving Party:</strong><br>
+            ${d.partyBName || '-'}<br>
+            ${formatLines(d.partyBAddress)}
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            The parties agree as follows:
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>1. Purpose</strong><br>
+            The Disclosing Party may share confidential information with the Receiving Party for the purpose of: <strong>${d.purpose || '-'}</strong>.
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>2. Confidential Information</strong><br>
+            "Confidential Information" shall mean any non-public information disclosed by the Disclosing Party, whether orally or in writing, that is designated as confidential or that reasonably should be understood to be confidential given the nature of the information.
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>3. Obligations of Receiving Party</strong><br>
+            The Receiving Party agrees to: (a) hold the Confidential Information in strict confidence; (b) not disclose it to any third party without prior written consent; and (c) use it solely for the Purpose stated above.
+        </div>
+        
+        <div style="margin-bottom: 40px;">
+            <strong>4. Governing Law</strong><br>
+            This Agreement shall be governed by and construed in accordance with the laws of <strong>${d.jurisdiction || '[Jurisdiction]'}</strong>.
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-top: 60px;">
+            <div style="width: 45%;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">
+                    <strong>Disclosing Party:</strong><br>
+                    Signature: ___________________________<br>
+                    Name: ${d.partyAName || '-'}<br>
+                    Date: ___________________________
+                </div>
+            </div>
+            <div style="width: 45%;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">
+                    <strong>Receiving Party:</strong><br>
+                    Signature: ___________________________<br>
+                    Name: ${d.partyBName || '-'}<br>
+                    Date: ___________________________
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+        }
+
+        function renderOfferLetter(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: Arial, sans-serif; padding: 50px; background: white; min-height: 1100px; color: #333; line-height: 1.6;">
+        
+        <div style="border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 40px;">
+            <h1 style="margin: 0; font-size: 28px; color: #11cb6a;">${d.companyName || 'Company Name'}</h1>
+            <div style="font-size: 14px; color: #666; margin-top: 5px;">
+                ${formatLines(d.companyAddress) || 'Company Address'}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <strong>Date:</strong> ${d.offerDate || '-'}<br><br>
+            <strong>To:</strong><br>
+            ${d.candidateName || '-'}<br>
+            ${formatLines(d.candidateAddress)}
+        </div>
+
+        <div style="margin-bottom: 30px; font-weight: bold; font-size: 18px;">
+            Subject: Offer of Employment
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: justify;">
+            Dear ${d.candidateName || 'Candidate'},
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: justify;">
+            We are thrilled to offer you the position of <strong>${d.jobTitle || '-'}</strong> at <strong>${d.companyName || '-'}</strong>. We believe your skills and experience will be an ideal fit for our team.
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            Please review the following details of your employment offer:
+        </div>
+
+        <ul style="margin-bottom: 20px; line-height: 1.8;">
+            <li><strong>Position:</strong> ${d.jobTitle || '-'}</li>
+            <li><strong>Start Date:</strong> ${d.startDate || '-'}</li>
+            <li><strong>Compensation:</strong> ${d.salary || '-'}</li>
+            <li><strong>Reporting To:</strong> ${d.managerName || '-'}</li>
+        </ul>
+
+        <div style="margin-bottom: 20px; text-align: justify;">
+            This offer is contingent upon the successful completion of any required background checks. Please note that this letter is not a contract of employment for any specific duration.
+        </div>
+
+        <div style="margin-bottom: 40px; text-align: justify;">
+            We look forward to welcoming you to the team. To accept this offer, please sign and date this letter below and return it to us.
+        </div>
+
+        <div style="margin-bottom: 60px;">
+            Sincerely,<br><br><br>
+            <strong>${d.senderName || '-'}</strong><br>
+            ${d.senderTitle || '-'}
+        </div>
+
+        <div style="border-top: 1px solid #ccc; padding-top: 20px;">
+            <strong>Candidate Acceptance:</strong><br><br>
+            I accept the offer of employment as outlined above.<br><br>
+            <div style="display: flex; gap: 40px; margin-top: 30px;">
+                <div style="flex: 1;">
+                    <div style="border-bottom: 1px solid #000; height: 30px;"></div>
+                    <div style="margin-top: 5px; font-size: 14px;">Signature</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="border-bottom: 1px solid #000; height: 30px;"></div>
+                    <div style="margin-top: 5px; font-size: 14px;">Date</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    `;
+        }
+
+        function renderReceipt(d) {
+            const formatLines = (str) => {
+                if (!str) return '';
+                return str.split('\n').map(s => s.trim()).filter(s => s).join('<br>');
+            };
+
+            return `
+    <div style="font-family: Arial, sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333; display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 100%; max-width: 800px; border: 1px solid #ccc; border-radius: 8px; padding: 40px; box-sizing: border-box; background: #fafafa;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 30px;">
+                <div>
+                    <h1 style="margin: 0; color: #11cb6a; font-size: 32px;">RECEIPT</h1>
+                    <div style="margin-top: 10px; font-weight: bold;">Receipt #: ${d.receiptNumber || '-'}</div>
+                    <div style="color: #666;">Date: ${d.receiptDate || '-'}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 20px; font-weight: bold; color: #333;">${d.billerName || '-'}</div>
+                    <div style="color: #666; font-size: 14px; margin-top: 5px;">${formatLines(d.billerAddress)}</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 40px;">
+                <strong style="color: #11cb6a; font-size: 14px; text-transform: uppercase;">Billed To:</strong>
+                <div style="margin-top: 5px; font-size: 18px; font-weight: bold;">${d.clientName || '-'}</div>
+                <div style="color: #666; font-size: 14px;">${formatLines(d.clientAddress)}</div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+                <thead>
+                    <tr style="background: #11cb6a; color: white;">
+                        <th style="padding: 12px; text-align: left;">Description</th>
+                        <th style="padding: 12px; text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 15px 12px; border-bottom: 1px solid #eee;">${d.description || '-'}</td>
+                        <td style="padding: 15px 12px; text-align: right; border-bottom: 1px solid #eee; font-weight: bold;">${d.amount || '-'}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #11cb6a; padding-top: 20px;">
+                <div>
+                    <strong>Payment Method:</strong> ${d.paymentMethod || '-'}
+                </div>
+                <div style="font-size: 24px;">
+                    <strong>Total Paid: <span style="color: #11cb6a;">${d.amount || '-'}</span></strong>
+                </div>
+            </div>
+
+            <div style="margin-top: 60px; text-align: center; color: #888; font-size: 14px; font-style: italic;">
+                Thank you for your business!
+            </div>
+            
+        </div>
+    </div>
+    `;
+        }
+
+        function renderIDCard(d) {
+            // For ID Card, we'll render it in the center of the page as a small card.
+            // If the print window shrinks the canvas, that's fine.
+
+            const photoSrc = d.photo || 'default_avatar.png';
+
+            return `
+    <div style="font-family: Arial, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 1100px; background: #fff;">
+        
+        <div style="width: 250px; height: 400px; border: 2px solid #ddd; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: relative;">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #11cb6a, #0fad5c); color: white; text-align: center; padding: 15px 10px; font-weight: bold; font-size: 16px; flex-shrink: 0;">
+                ${d.orgName || 'Organization Name'}
+            </div>
+            
+            <!-- Body -->
+            <div style="flex: 1; background: white; display: flex; flex-direction: column; align-items: center; padding: 20px 10px; text-align: center; position: relative;">
+                
+                <!-- Background Pattern (optional) -->
+                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.03; background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, transparent 0, transparent 50%); pointer-events: none;"></div>
+                
+                <img src="${photoSrc}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #11cb6a; margin-bottom: 15px; background: #eee;">
+                
+                <h2 style="margin: 0 0 5px; font-size: 20px; color: #333; font-weight: bold; text-transform: uppercase;">
+                    ${d.cardName || 'Name'}
+                </h2>
+                
+                <div style="color: #11cb6a; font-weight: bold; font-size: 14px; margin-bottom: 15px;">
+                    ${d.cardTitle || 'Title'}
+                </div>
+                
+                <div style="width: 100%; border-top: 1px dashed #ccc; margin-bottom: 15px;"></div>
+                
+                <div style="font-size: 12px; color: #555; width: 100%; text-align: left; padding: 0 10px; box-sizing: border-box; line-height: 1.6;">
+                    <div><strong>ID No:</strong> ${d.idNumber || '-'}</div>
+                    ${d.bloodGroup ? `<div><strong>Blood:</strong> ${d.bloodGroup}</div>` : ''}
+                    ${d.contactInfo ? `<div><strong>Emergency:</strong> ${d.contactInfo}</div>` : ''}
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div style="background: #333; color: white; text-align: center; padding: 8px; font-size: 10px; flex-shrink: 0;">
+                If found, please return to ${d.orgName || 'issuer'}.
+            </div>
+        </div>
+
+    </div>
+    `;
+        }
+
+        function renderExperience(d) {
+            const today = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+            const sDate = d.startDate ? new Date(d.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '...';
+            const eDate = d.endDate ? new Date(d.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '...';
+            const issueDate = d.letterDate ? new Date(d.letterDate).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : today;
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 60px; background: white; min-height: 1100px; color: #000; line-height: 1.8; text-align: justify; border: 2px solid #ddd; margin: 20px;">
+        
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: bold; color: #333; text-transform: uppercase;">${d.companyName || 'Company Name'}</h1>
+            <div style="width: 100%; border-bottom: 2px solid #333; margin-top: 15px;"></div>
+        </div>
+        
+        <div style="margin-bottom: 40px; display: flex; justify-content: space-between;">
+            <div><strong>Ref:</strong> EXP-${Math.floor(Math.random() * 9000) + 1000}</div>
+            <div><strong>Date:</strong> ${issueDate}</div>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h2 style="margin: 0; font-size: 22px; font-weight: bold; text-decoration: underline;">TO WHOM IT MAY CONCERN</h2>
+        </div>
+        
+        <div style="margin-bottom: 30px; font-size: 16px;">
+            This is to certify that <strong>${d.employeeName || '[Employee Name]'}</strong> was employed with <strong>${d.companyName || '[Company Name]'}</strong> from <strong>${sDate}</strong> to <strong>${eDate}</strong>.
+        </div>
+        
+        <div style="margin-bottom: 30px; font-size: 16px;">
+            During their tenure, they held the position of <strong>${d.employeeRole || '[Designation]'}</strong>. They consistently performed their duties with diligence, professionalism, and a high level of commitment.
+        </div>
+        
+        <div style="margin-bottom: 30px; font-size: 16px;">
+            They are leaving the organization on their own accord, and we have completed all full and final settlements. We have no outstanding dues or objections to them taking up employment elsewhere.
+        </div>
+        
+        <div style="margin-bottom: 60px; font-size: 16px;">
+            We wish them the very best in all their future endeavors.
+        </div>
+        
+        <div style="margin-top: 50px;">
+            <div>For <strong>${d.companyName || '[Company Name]'}</strong>,</div>
+            <div style="margin-top: 40px;">_________________________</div>
+            <div style="font-weight: bold; margin-top: 5px;">${d.hrName || 'Authorized Signatory'}</div>
+            <div style="font-size: 14px;">${d.hrTitle || 'Human Resources'}</div>
+        </div>
+        
+    </div>
+    `;
+        }
+
+        function renderTicket(d) {
+            const eDate = d.eventDate ? new Date(d.eventDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '...';
+
+            return `
+    <div style="font-family: 'Outfit', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 1100px; background: #f4f4f5;">
+        
+        <div style="width: 700px; height: 250px; background: white; border-radius: 16px; display: flex; box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #eee;">
+            
+            <!-- Left Colored Section -->
+            <div style="width: 30%; background: linear-gradient(135deg, #11cb6a, #0fad5c); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; position: relative;">
+                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.1; background-image: radial-gradient(white 2px, transparent 2px); background-size: 10px 10px;"></div>
+                <h2 style="margin: 0; font-size: 24px; font-weight: 800; z-index: 1;">${d.ticketType || 'ADMIT ONE'}</h2>
+                <div style="font-size: 14px; margin-top: 10px; opacity: 0.9; z-index: 1;">TICKET</div>
+            </div>
+            
+            <!-- Perforation line -->
+            <div style="width: 0; border-left: 3px dashed #ddd; position: relative;">
+                <div style="position: absolute; top: -10px; left: -10px; width: 20px; height: 20px; background: #f4f4f5; border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -10px; left: -10px; width: 20px; height: 20px; background: #f4f4f5; border-radius: 50%;"></div>
+            </div>
+            
+            <!-- Right Details Section -->
+            <div style="width: 70%; padding: 30px; display: flex; flex-direction: column; justify-content: center; position: relative;">
+                <div style="text-transform: uppercase; color: #11cb6a; font-weight: 800; font-size: 12px; margin-bottom: 5px;">Special Event</div>
+                <h1 style="margin: 0 0 15px 0; font-size: 32px; color: #1a1a2e; line-height: 1.1;">${d.eventName || 'Awesome Event'}</h1>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <div>
+                        <div style="font-size: 11px; color: #888; text-transform: uppercase;">Date & Time</div>
+                        <div style="font-weight: 600; color: #333;">${eDate} | ${d.eventTime || '00:00'}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 11px; color: #888; text-transform: uppercase;">Location</div>
+                        <div style="font-weight: 600; color: #333;">${d.eventLocation || 'Venue Name'}</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #eee; padding-top: 15px;">
+                    <div>
+                        <div style="font-size: 11px; color: #888; text-transform: uppercase;">Attendee</div>
+                        <div style="font-size: 18px; font-weight: 700; color: #1a1a2e;">${d.attendeeName || 'Name'}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 11px; color: #888; text-transform: uppercase;">Price</div>
+                        <div style="font-size: 20px; font-weight: 800; color: #11cb6a;">${d.ticketPrice || 'FREE'}</div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+    `;
+        }
+
+        function renderLessonPlan(d) {
+            return `
+    <div style="font-family: Arial, sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333; line-height: 1.6;">
+        <div style="text-align: center; border-bottom: 2px solid #11cb6a; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="margin: 0; color: #11cb6a; font-size: 28px;">LESSON PLAN</h1>
+            <div style="font-size: 18px; color: #555; margin-top: 5px;">${d.subject || 'Subject'} - ${d.gradeClass || 'Class'}</div>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+            <tr>
+                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>Topic:</strong></td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${d.topic || '-'}</td>
+                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>Date:</strong></td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${d.lessonDate || '-'}</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Duration:</strong></td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${d.duration || '-'}</td>
+                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Teacher:</strong></td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${d.teacherName || '-'}</td>
+            </tr>
+        </table>
+        
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #eee; padding-bottom: 5px;">Objectives</h3>
+            <p style="white-space: pre-wrap; margin-top: 10px;">${d.objectives || '-'}</p>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #eee; padding-bottom: 5px;">Materials / Resources</h3>
+            <p style="white-space: pre-wrap; margin-top: 10px;">${d.materials || '-'}</p>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #eee; padding-bottom: 5px;">Procedure / Activities</h3>
+            <p style="white-space: pre-wrap; margin-top: 10px;">${d.procedure || '-'}</p>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #11cb6a; border-bottom: 1px solid #eee; padding-bottom: 5px;">Assessment / Homework</h3>
+            <p style="white-space: pre-wrap; margin-top: 10px;">${d.assessment || '-'}</p>
+        </div>
+    </div>`;
+        }
+
+        function renderReportCard(d) {
+            const gradesHtml = (d.gradesList || '').split('\n').map(g => {
+                const parts = g.split(':');
+                if (parts.length === 2) {
+                    return `<tr><td style="padding: 10px; border: 1px solid #ddd;">${parts[0].trim()}</td><td style="padding: 10px; border: 1px solid #ddd; text-align: center; font-weight: bold;">${parts[1].trim()}</td></tr>`;
+                }
+                return g.trim() ? `<tr><td colspan="2" style="padding: 10px; border: 1px solid #ddd;">${g}</td></tr>` : '';
+            }).join('');
+
+            return `
+    <div style="font-family: Arial, sans-serif; padding: 40px; background: white; min-height: 1100px; color: #333; line-height: 1.6;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="margin: 0; color: #2575fc; font-size: 32px; text-transform: uppercase;">${d.schoolName || 'School Name'}</h1>
+            <div style="font-size: 14px; color: #666; margin-top: 5px;">${d.schoolAddress || ''}</div>
+            <h2 style="margin: 20px 0 0 0; font-size: 24px; color: #333; text-decoration: underline;">STUDENT REPORT CARD</h2>
+            <div style="font-size: 16px; margin-top: 5px; font-weight: bold;">${d.academicTerm || 'Academic Term'}</div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 30px; padding: 20px; background: #f4f4f5; border-radius: 8px;">
+            <div>
+                <div><strong>Student Name:</strong> ${d.studentName || '-'}</div>
+                <div style="margin-top: 10px;"><strong>Roll Number:</strong> ${d.rollNumber || '-'}</div>
+            </div>
+            <div style="text-align: right;">
+                <div><strong>Class/Grade:</strong> ${d.gradeClass || '-'}</div>
+            </div>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+            <thead>
+                <tr style="background: #2575fc; color: white;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #2575fc;">Subject</th>
+                    <th style="padding: 12px; text-align: center; border: 1px solid #2575fc; width: 150px;">Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${gradesHtml}
+            </tbody>
+        </table>
+        
+        <div style="margin-bottom: 50px; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+            <h4 style="margin: 0 0 10px 0; color: #555;">Teacher's Remarks:</h4>
+            <p style="margin: 0; font-style: italic;">"${d.teacherRemarks || '-'}"</p>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-top: 80px;">
+            <div style="text-align: center; width: 250px;">
+                <div style="border-top: 1px solid #333; padding-top: 10px;">
+                    <strong>${d.teacherName || 'Class Teacher'}</strong><br>
+                    <span style="font-size: 14px; color: #666;">Class Teacher</span>
+                </div>
+            </div>
+            <div style="text-align: center; width: 250px;">
+                <div style="border-top: 1px solid #333; padding-top: 10px;">
+                    <strong>${d.principalName || 'Principal'}</strong><br>
+                    <span style="font-size: 14px; color: #666;">Principal</span>
+                </div>
+            </div>
+        </div>
+    </div>`;
+        }
+
+        function renderSchoolNotice(d) {
+            const issueDate = d.noticeDate ? new Date(d.noticeDate).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : new Date().toLocaleDateString();
+
+            return `
+    <div style="font-family: 'Times New Roman', Times, serif; padding: 60px; background: white; min-height: 1100px; color: #000; line-height: 1.8;">
+        <div style="text-align: center; margin-bottom: 40px; border-bottom: 3px double #000; padding-bottom: 20px;">
+            <h1 style="margin: 0; font-size: 32px; font-weight: bold; text-transform: uppercase;">${d.schoolName || 'School Name'}</h1>
+            <h2 style="margin: 15px 0 0 0; font-size: 24px; font-weight: bold; text-decoration: underline; letter-spacing: 2px;">${d.noticeType || 'NOTICE'}</h2>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 40px; font-size: 16px;">
+            <div><strong>Date:</strong> ${issueDate}</div>
+            ${d.targetAudience ? `<div><strong>To:</strong> ${d.targetAudience}</div>` : ''}
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h3 style="margin: 0; font-size: 20px; font-weight: bold; text-decoration: underline;">Subject: ${d.noticeTitle || '-'}</h3>
+        </div>
+        
+        <div style="margin-bottom: 60px; font-size: 18px; text-align: justify; white-space: pre-wrap;">${d.noticeBody || '-'}</div>
+        
+        <div style="margin-top: 80px;">
+            <div style="margin-bottom: 5px;">_________________________</div>
+            <div style="font-weight: bold; font-size: 18px;">${d.issuerName || 'Name'}</div>
+            <div style="font-size: 16px; font-style: italic;">${d.issuerRole || 'Designation'}</div>
+        </div>
+    </div>`;
+        }
+
+        function renderFeeReceipt(d) {
+            const dateStr = d.receiptDate ? new Date(d.receiptDate).toLocaleDateString() : new Date().toLocaleDateString();
+            const items = (d.feeBreakdown || '').split('\n').filter(i => i.trim()).map(i => {
+                const parts = i.split(':');
+                if (parts.length === 2) {
+                    return `<tr><td style="padding: 12px; border-bottom: 1px solid #eee;">${parts[0].trim()}</td><td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${parts[1].trim()}</td></tr>`;
+                }
+                return `<tr><td colspan="2" style="padding: 12px; border-bottom: 1px solid #eee;">${i.trim()}</td></tr>`;
+            }).join('');
+
+            return `
+    <div style="font-family: Arial, sans-serif; padding: 50px; background: white; min-height: 1100px; color: #333;">
+        <div style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="margin: 0; color: #333; font-size: 28px; text-transform: uppercase; letter-spacing: 1px;">${d.schoolName || 'School Name'}</h1>
+            <div style="font-size: 14px; color: #666; margin-top: 5px;">${d.schoolAddress || ''}</div>
+            <div style="margin-top: 15px; display: inline-block; background: #333; color: white; padding: 5px 15px; border-radius: 4px; font-weight: bold; letter-spacing: 2px;">FEE RECEIPT</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 40px; font-size: 15px;">
+            <div>
+                <div><strong>Receipt No:</strong> ${d.receiptNumber || '-'}</div>
+                <div style="margin-top: 8px;"><strong>Date:</strong> ${dateStr}</div>
+            </div>
+            <div style="text-align: right;">
+                <div><strong>Academic Term:</strong> ${d.academicTerm || '-'}</div>
+            </div>
+        </div>
+
+        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 40px; border: 1px solid #ddd;">
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 8px 0; width: 120px; font-weight: bold; color: #555;">Student Name:</td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #ccc; font-weight: bold;">${d.studentName || '-'}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; font-weight: bold; color: #555;">Class/Grade:</td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #ccc;">${d.gradeClass || '-'}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; font-weight: bold; color: #555;">Roll/Adm No:</td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #ccc;">${d.rollNumber || '-'}</td>
+                </tr>
+            </table>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+                <tr style="background: #333; color: white;">
+                    <th style="padding: 12px; text-align: left;">Particulars</th>
+                    <th style="padding: 12px; text-align: right; width: 150px;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${items}
+            </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 40px;">
+            <div style="width: 300px;">
+                <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px solid #333; border-bottom: 2px double #333; font-weight: bold; font-size: 18px;">
+                    <span>Total Paid:</span>
+                    <span>${d.totalAmount || '-'}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 60px; font-size: 15px; color: #555;">
+            <div><strong>Payment Mode:</strong> ${d.paymentMode || 'Cash'}</div>
+            ${d.paymentReference ? `<div style="margin-top: 8px;"><strong>Reference/Cheque No:</strong> ${d.paymentReference}</div>` : ''}
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid #333; padding-top: 10px;">
+                    <strong>${d.authorizedSignatory || 'Authorized Signatory'}</strong><br>
+                    <span style="font-size: 12px; color: #888;">Signature</span>
+                </div>
+            </div>
+        </div>
+    </div>`;
+        }
+
+        function renderTransferCertificate(d) {
+            return `
+    <div style="font-family: 'Times New Roman', serif; padding: 50px; background: white; min-height: 1100px; color: #000; line-height: 1.8; position: relative;">
+        <!-- Watermark -->
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; color: rgba(0,0,0,0.03); white-space: nowrap; font-weight: bold; pointer-events: none; text-transform: uppercase;">TRANSFER CERTIFICATE</div>
+        
+        <div style="text-align: center; margin-bottom: 40px; border-bottom: 3px solid #000; padding-bottom: 20px;">
+            <h1 style="margin: 0; font-size: 36px; text-transform: uppercase; font-weight: bold; letter-spacing: 2px;">${d.schoolName || 'School Name'}</h1>
+            <div style="font-size: 16px; margin-top: 5px;">${d.schoolAddress || ''}</div>
+            <h2 style="margin: 25px 0 0 0; font-size: 26px; text-decoration: underline; letter-spacing: 3px;">TRANSFER CERTIFICATE</h2>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 40px; font-size: 16px; font-weight: bold;">
+            <div>Admission No: <span style="font-weight: normal; border-bottom: 1px dotted #000; padding: 0 10px;">${d.admissionNumber || '-'}</span></div>
+            <div>Date of Issue: <span style="font-weight: normal; border-bottom: 1px dotted #000; padding: 0 10px;">${d.issueDate ? new Date(d.issueDate).toLocaleDateString() : '-'}</span></div>
+        </div>
+
+        <ol style="font-size: 18px; margin: 0; padding-left: 20px;">
+            <li style="margin-bottom: 15px;">
+                Name of the Pupil: 
+                <strong style="margin-left: 10px; font-size: 20px; text-transform: uppercase; border-bottom: 1px solid #000;">${d.studentName || '-'}</strong>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Father's / Guardian's Name: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.fatherName || '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Mother's Name: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.motherName || '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Date of Birth: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.dob ? new Date(d.dob).toLocaleDateString('en-GB') : '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Class in which admitted: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.classAdmitted || '-'}</span>
+                &nbsp;&nbsp; Date of Admission:
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.dateOfAdmission ? new Date(d.dateOfAdmission).toLocaleDateString('en-GB') : '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Class in which studying / left: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.classLeaving || '-'}</span>
+                &nbsp;&nbsp; Date of Leaving:
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.dateOfLeaving ? new Date(d.dateOfLeaving).toLocaleDateString('en-GB') : '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                General Conduct: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.conduct || '-'}</span>
+            </li>
+            <li style="margin-bottom: 15px;">
+                Reason for leaving the school: 
+                <span style="margin-left: 10px; font-weight: bold; border-bottom: 1px dotted #000; padding: 0 10px;">${d.reasonForLeaving || '-'}</span>
+            </li>
+        </ol>
+
+        <div style="margin-top: 60px; font-size: 16px; font-style: italic;">
+            This is to certify that the above information is in accordance with the school register.
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 100px;">
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">
+                    Prepared by / Clerk
+                </div>
+            </div>
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">
+                    <strong>Principal</strong><br>
+                    <span style="font-size: 14px;">(Seal & Signature)</span>
+                </div>
+            </div>
+        </div>
+    </div>`;
+        }
+
+        async function downloadImage() {
+            const el = document.getElementById('pdfContent');
+            if (!el) return;
+            const originalTransform = el.style.transform;
+            el.style.transform = 'none'; // Temporarily remove any transform for clean render
+            try {
+                const canvas = await html2canvas(el, { scale: 2, useCORS: true, logging: false });
+                const link = document.createElement('a');
+                link.download = 'smart-biodata.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error("Error generating image:", err);
+                alert("Could not generate image. Please try downloading as PDF.");
+            }
+            el.style.transform = originalTransform;
+        }
+
+        // downloadWord removed due to unicode SyntaxError issues
+    </script>
+    <script type="module" src="firebase.js"></script>
+
+</body>
+
+</html>

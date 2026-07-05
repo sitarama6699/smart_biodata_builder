@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6a11cb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Resignation Letter Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="has-bottom-nav">
+<!-- HEADER -->
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <button class="theme-toggle-btn" style="margin-left:18px;" onclick="toggleThemeMode()">
+            <span id="themeToggleIcon">☀️</span>
+        </button>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="display:none; margin-left:18px;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile">
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+    </nav>
+</header>
+
+<main class="creation-page">
+    <div class="editor-layout">
+        <!-- LEFT: FORM -->
+        <div class="form-container">
+            <h1 style="margin-bottom:20px; font-weight:800; background:linear-gradient(90deg,#6a11cb,#2575fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">✍️ Resignation Letter</h1>
+            
+            <div class="input-group">
+                <label>Your Full Name</label>
+                <input type="text" id="inName" placeholder="e.g. John Doe" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Current Position</label>
+                <input type="text" id="inRole" placeholder="e.g. Software Engineer" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Company Name</label>
+                <input type="text" id="inCompany" placeholder="e.g. Tech Corp" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Manager's Name</label>
+                <input type="text" id="inManager" placeholder="e.g. Jane Smith" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Last Working Day</label>
+                <input type="date" id="inDate" onchange="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Reason (Optional)</label>
+                <select id="inReason" onchange="updatePreview()">
+                    <option value="standard">Standard (No specific reason)</option>
+                    <option value="opportunity">Better Opportunity</option>
+                    <option value="personal">Personal Reasons</option>
+                    <option value="relocation">Relocation</option>
+                </select>
+            </div>
+            
+            <button class="pay-btn" style="margin-top:20px;" onclick="downloadResignationPDF()">📥 Download PDF</button>
+        </div>
+
+        <!-- RIGHT: PREVIEW -->
+        <div class="preview-container">
+            <div class="a4-preview-wrapper" style="transform: scale(0.65); transform-origin: top center;">
+                <div class="a4-page" id="resignationContent" style="padding: 40px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #000; background: white; text-align: left;">
+                    <div id="outDateTop" style="margin-bottom: 20px;">[Today's Date]</div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>To,</strong><br>
+                        <span id="outManager">[Manager's Name]</span><br>
+                        <span id="outCompany">[Company Name]</span>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>Subject: Resignation from the position of <span id="outRoleSub">[Current Position]</span></strong>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        Dear <span id="outManagerSal">[Manager's Name]</span>,
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        Please accept this letter as formal notification that I am resigning from my position as <span id="outRoleBody">[Current Position]</span> at <span id="outCompanyBody">[Company Name]</span>. As per my notice period, my last working day will be <span id="outDateBody">[Last Working Day]</span>.
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;" id="outBody2">
+                        I appreciate the opportunities for professional development that you have provided me during my time here. I have truly enjoyed working with the team and will miss our interactions.
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        I am committed to ensuring a smooth transition of my responsibilities before my departure. Please let me know how I can assist during this handover period.
+                    </div>
+                    
+                    <div style="margin-bottom: 10px;">
+                        Sincerely,
+                    </div>
+                    
+                    <div style="font-weight: bold;" id="outName">[Your Name]</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+    function updatePreview() {
+        const name = document.getElementById('inName').value || '[Your Name]';
+        const role = document.getElementById('inRole').value || '[Current Position]';
+        const company = document.getElementById('inCompany').value || '[Company Name]';
+        const manager = document.getElementById('inManager').value || '[Manager\'s Name]';
+        
+        let dateVal = document.getElementById('inDate').value;
+        if (dateVal) {
+            const d = new Date(dateVal);
+            dateVal = d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+        } else {
+            dateVal = '[Last Working Day]';
+        }
+        
+        const today = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('outDateTop').textContent = today;
+        
+        document.getElementById('outManager').textContent = manager;
+        document.getElementById('outManagerSal').textContent = manager;
+        document.getElementById('outCompany').textContent = company;
+        document.getElementById('outCompanyBody').textContent = company;
+        document.getElementById('outRoleSub').textContent = role;
+        document.getElementById('outRoleBody').textContent = role;
+        document.getElementById('outDateBody').textContent = dateVal;
+        document.getElementById('outName').textContent = name;
+        
+        const reason = document.getElementById('inReason').value;
+        const body2 = document.getElementById('outBody2');
+        if (reason === 'opportunity') {
+            body2.textContent = "I have recently received an offer to pursue another career opportunity, which I have decided to accept. I am grateful for the experience and skills I have gained while working here.";
+        } else if (reason === 'personal') {
+            body2.textContent = "I have made the difficult decision to step down due to personal reasons that require my full attention at this time. I am grateful for the support I've received during my tenure.";
+        } else if (reason === 'relocation') {
+            body2.textContent = "I am relocating to a new city and therefore must resign from my current role. I want to thank you and the team for a wonderful working experience.";
+        } else {
+            body2.textContent = "I appreciate the opportunities for professional development that you have provided me during my time here. I have truly enjoyed working with the team and will miss our interactions.";
+        }
+    }
+    
+    function downloadResignationPDF() {
+        if (typeof html2pdf === 'undefined') {
+            showToast("PDF generator loading, please wait...", "error");
+            return;
+        }
+        if (!window.checkUsageLimit()) return;
+        
+        const element = document.getElementById('resignationContent');
+        const opt = {
+            margin:       0,
+            filename:     'Resignation_Letter.pdf',
+            image:        { type: 'jpeg', quality: 1.0 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save().then(() => {
+            window.incrementUsage();
+            showToast("✅ Resignation Letter PDF downloaded!");
+        });
+    }
+    
+    // Init preview
+    document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+</body>
+</html>

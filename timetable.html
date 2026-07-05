@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Class Timetable - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        #previewSection { display: none; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px; background: rgba(255, 255, 255, 0.12); border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.25); animation: sbbFadeUp 0.5s ease; }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif; }
+        .preview-btn { background: white; color: #6a11cb; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3); }
+        .download-btn-2 { background: linear-gradient(135deg, #11cb6a, #0fad5c); color: white; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+
+<body class="has-bottom-nav">
+
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+                <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                    <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                </div>
+                <div class="user-profile-card" id="userProfileCard">
+                    <div class="upc-header">
+                        <div class="upc-username" id="upcUsername">User</div>
+                        <div class="upc-email" id="upcEmail">—</div>
+                    </div>
+                    <div class="upc-actions">
+                        <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                        <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+            <a href="login.html" id="loginNavLink">Login</a>
+        </nav>
+    </header>
+
+    <div class="form-container" id="timetableForm">
+        <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+
+        <h1>📅 Class Timetable</h1>
+
+        <h2>Header Details</h2>
+        <input type="text" id="schoolName" placeholder="School/College Name" required>
+        <input type="text" id="className" placeholder="Class / Semester (e.g. Grade 10 - Section A)" required>
+
+        <h2>Timetable Data (Comma separated subjects)</h2>
+        <input type="text" id="timeSlots" placeholder="Time Slots (e.g. 9:00, 10:00, 11:00)" value="9:00 AM, 10:00 AM, 11:00 AM, 12:00 PM, 1:00 PM">
+        <input type="text" id="monday" placeholder="Monday Subjects">
+        <input type="text" id="tuesday" placeholder="Tuesday Subjects">
+        <input type="text" id="wednesday" placeholder="Wednesday Subjects">
+        <input type="text" id="thursday" placeholder="Thursday Subjects">
+        <input type="text" id="friday" placeholder="Friday Subjects">
+
+        <br>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" onclick="generateTimetable()">💾 Save Timetable</button>
+            <button type="button" onclick="openPDF('timetable',false)">📥 Download PDF</button>
+        </div>
+
+        <div id="previewSection">
+            <p>✅ Timetable saved! Preview your designed PDF:</p>
+            <button class="preview-btn" onclick="openPDF('timetable',true)">👁 Live Preview</button>
+            <button class="download-btn-2" onclick="openPDF('timetable',false)">📊 Download PDF</button>
+        </div>
+    </div>
+
+    <footer>© 2026 Smart Biodata Builder</footer>
+
+    <script src="script.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script>
+        window.collectTimetableData = function () {
+            return {
+                type: 'timetable',
+                schoolName: document.getElementById('schoolName')?.value || '',
+                className: document.getElementById('className')?.value || '',
+                timeSlots: document.getElementById('timeSlots')?.value || '',
+                monday: document.getElementById('monday')?.value || '',
+                tuesday: document.getElementById('tuesday')?.value || '',
+                wednesday: document.getElementById('wednesday')?.value || '',
+                thursday: document.getElementById('thursday')?.value || '',
+                friday: document.getElementById('friday')?.value || '',
+                theme: 'timetable-standard',
+                border: 'none',
+                landscape: true
+            };
+        };
+
+        window.generateTimetable = async function () {
+            if (!window.ensureAuth()) return;
+            const data = window.collectTimetableData();
+            if (!data.schoolName || !data.className) {
+                showToast('⚠️ Please enter School and Class Name!', 'error');
+                return;
+            }
+            if (!window.increaseCount()) return;
+
+            localStorage.setItem('savedTimetable', JSON.stringify(data));
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.saveLocalHistory('timetable', data);
+
+            if (typeof window.incrementDocCount === 'function') {
+                window.incrementDocCount('timetable', data);
+            }
+
+            showToast('✅ Timetable saved!');
+            const ps = document.getElementById('previewSection');
+            if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+        };
+
+        const _origOpenPDF = window.openPDF;
+        window.openPDF = async function (type, isPreview = false) {
+            if (type !== 'timetable') return _origOpenPDF?.(type, isPreview);
+            if (!window.ensureAuth()) return;
+            const data = window.collectTimetableData();
+            if (!data.schoolName) { showToast('⚠️ Please enter School Name!', 'error'); return; }
+
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+        };
+    </script>
+</body>
+
+</html>

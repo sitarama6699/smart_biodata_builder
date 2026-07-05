@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Offer Letter Generator - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #previewSection {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px;
+            background: rgba(255,255,255,0.12); border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25); animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn { background: white; color: #11cb6a; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 { background: linear-gradient(135deg,#11cb6a,#0fad5c); color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="form-container" id="offerLetterForm">
+    <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+    
+    <h1>📝 Job Offer Letter</h1>
+    <p style="text-align:center; margin-bottom:20px; font-size:14px; opacity:0.8;">Generate a formal job offer letter for a candidate.</p>
+
+    <h2>Company Info</h2>
+    <input type="text" id="companyName" placeholder="Company Name *" required>
+    <textarea id="companyAddress" placeholder="Company Address" rows="2"></textarea>
+    <input type="date" id="offerDate" title="Offer Date" required>
+
+    <h2>Candidate Info</h2>
+    <input type="text" id="candidateName" placeholder="Candidate's Full Name *" required>
+    <input type="text" id="candidateAddress" placeholder="Candidate Address (Optional)">
+
+    <h2>Job Details</h2>
+    <input type="text" id="jobTitle" placeholder="Job Title (e.g. Software Engineer) *" required>
+    <input type="date" id="startDate" title="Start Date" required>
+    <input type="text" id="salary" placeholder="Salary / Compensation (e.g. $80,000 per year) *" required>
+    <input type="text" id="managerName" placeholder="Reporting Manager Name/Title (e.g. John Doe, CTO) *" required>
+
+    <h2>Sender Details</h2>
+    <input type="text" id="senderName" placeholder="Your Name *" required>
+    <input type="text" id="senderTitle" placeholder="Your Title (e.g. HR Manager) *" required>
+
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateOfferLetter()">💾 Save Offer Letter</button>
+        <button type="button" onclick="openPDF('offer-letter',false)">📥 Download PDF</button>
+    </div>
+
+    <div id="previewSection">
+        <p>✅ Offer Letter saved! Preview your designed PDF:</p>
+        <button class="preview-btn" onclick="openPDF('offer-letter',true)">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('offer-letter',false)">📊 Download PDF</button>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+window.collectOfferLetterData = function() {
+    return {
+        type: 'offer-letter',
+        companyName: document.getElementById('companyName')?.value || '',
+        companyAddress: document.getElementById('companyAddress')?.value || '',
+        offerDate: document.getElementById('offerDate')?.value || '',
+        candidateName: document.getElementById('candidateName')?.value || '',
+        candidateAddress: document.getElementById('candidateAddress')?.value || '',
+        jobTitle: document.getElementById('jobTitle')?.value || '',
+        startDate: document.getElementById('startDate')?.value || '',
+        salary: document.getElementById('salary')?.value || '',
+        managerName: document.getElementById('managerName')?.value || '',
+        senderName: document.getElementById('senderName')?.value || '',
+        senderTitle: document.getElementById('senderTitle')?.value || '',
+        theme: 'offer-letter-standard',
+        border: 'none'
+    };
+};
+
+window.generateOfferLetter = async function() {
+    if (!window.ensureAuth()) return;
+    const data = window.collectOfferLetterData();
+    if (!data.candidateName || !data.jobTitle || !data.salary) {
+        showToast('⚠️ Please fill in all required fields!', 'error');
+        return;
+    }
+    if (!window.increaseCount()) return;
+    
+    localStorage.setItem('savedOfferLetter', JSON.stringify(data));
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.saveLocalHistory('offer-letter', data);
+    
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('offer-letter', data);
+    }
+    
+    showToast('✅ Offer Letter saved!');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'offer-letter') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = window.collectOfferLetterData();
+    if (!data.candidateName) { showToast('⚠️ Please enter Candidate Name!', 'error'); return; }
+    
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+</script>
+</body>
+</html>

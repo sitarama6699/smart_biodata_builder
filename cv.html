@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="Smart Biodata Builder – Professional CV Builder with all sections: education, experience, skills, projects and more.">
+    <title>CV Builder – Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity:0; transform:translateY(20px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ─── CV-specific accent (teal/emerald) ─── */
+        .form-container { border-top: 4px solid #10b981; }
+
+        /* ─── Section dividers ─── */
+        .cv-section-head {
+            display:flex; align-items:center; gap:10px;
+            margin: 24px 0 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,255,255,0.15);
+        }
+        .cv-section-head h2 {
+            font-size:16px; font-weight:700; color:white; margin:0;
+            display:flex; align-items:center; gap:8px;
+        }
+        .cv-section-head .cv-badge {
+            font-size:10px; background:rgba(16,185,129,0.25);
+            border:1px solid rgba(16,185,129,0.4); color:#6ee7b7;
+            padding:2px 8px; border-radius:20px; font-weight:600;
+        }
+        .cv-section-head .cv-req {
+            font-size:10px; background:rgba(251,113,133,0.2);
+            border:1px solid rgba(251,113,133,0.35); color:#fda4af;
+            padding:2px 8px; border-radius:20px; font-weight:600;
+        }
+
+        /* ─── Multi-row grid ─── */
+        .cv-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .cv-row.triple { grid-template-columns:1fr 1fr 1fr; }
+        @media(max-width:540px) {
+            .cv-row, .cv-row.triple { grid-template-columns:1fr; }
+        }
+
+        /* ─── Repeating group (education / experience / project) ─── */
+        .cv-group {
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(255,255,255,0.12);
+            border-radius:14px; padding:16px 14px 12px;
+            margin-bottom:12px; position:relative;
+            animation: sbbFadeUp 0.3s ease;
+        }
+        .cv-group-title {
+            font-size:12px; font-weight:700; color:rgba(255,255,255,0.5);
+            text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;
+        }
+
+        /* ─── Theme + border selectors (matching company.html) ─── */
+        .theme-selector-label {
+            font-size:18px; font-weight:700; color:white;
+            margin:24px 0 14px; display:flex; align-items:center; gap:10px;
+        }
+        .theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:24px; }
+        .theme-card {
+            background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.2);
+            border-radius:14px; padding:14px; cursor:pointer; transition:all 0.25s;
+            position:relative; overflow:hidden;
+        }
+        .theme-card:hover { background:rgba(255,255,255,0.2); transform:translateY(-3px); }
+        .theme-card.active { border-color:#FFD700; background:rgba(255,215,0,0.15); box-shadow:0 0 0 3px rgba(255,215,0,0.3); }
+        .theme-card.active::after {
+            content:'✓'; position:absolute; top:8px; right:10px;
+            width:22px; height:22px; background:#FFD700; color:#222;
+            border-radius:50%; font-size:12px; font-weight:800;
+            display:flex; align-items:center; justify-content:center; line-height:22px; text-align:center;
+        }
+        .theme-preview { height:60px; border-radius:8px; margin-bottom:10px; overflow:hidden; display:flex; align-items:stretch; }
+        .theme-card-name { font-size:13px; font-weight:700; color:white; margin-bottom:2px; }
+        .theme-card-desc { font-size:11px; color:rgba(255,255,255,0.65); }
+
+        /* CV theme previews */
+        .tp-cv-modern { background:linear-gradient(135deg,#10b981,#06b6d4); flex-direction:column; }
+        .tp-cv-dark   { display:flex; }
+        .tp-cv-dark-side { width:38%; background:#0f172a; }
+        .tp-cv-dark-main { flex:1; background:#fff; padding:6px; }
+        .tp-cv-dark-line { height:4px; background:#10b981; margin:4px 0; border-radius:3px; }
+        .tp-cv-dark-line.short { width:60%; }
+
+        /* ─── Preview / Download section ─── */
+        #previewSection {
+            display:none; align-items:center; justify-content:center;
+            gap:12px; flex-wrap:wrap; margin-top:16px; padding:16px 20px;
+            background:rgba(16,185,129,0.12); border-radius:14px;
+            border:1.5px solid rgba(16,185,129,0.25); animation:sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color:white; font-size:14px; font-weight:500; margin:0; flex:1; min-width:180px; }
+        .preview-btn { display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; border:none; transition:0.2s; font-family:'Poppins',sans-serif; background:white; color:#10b981; box-shadow:0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform:translateY(-2px); }
+        .download-btn-2 { display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; border:none; transition:0.2s; font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#10b981,#06b6d4); color:white; box-shadow:0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform:translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<!-- PREMIUM BAND -->
+<div id="premiumBand" class="premium-band" style="display:none;">
+    <div class="band-content"><span>★</span><span id="premiumBandText">Premium</span></div>
+    <a id="premiumBandBtn" href="payment.html" class="premium-btn">Upgrade</a>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="company.html">Resume</a>
+        <a href="marriage.html">Biodata</a>
+        <a href="cv.html">CV</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px;display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()">
+                        <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                        <div class="upc-cam-overlay">📷</div>
+                    </div>
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email"    id="upcEmail">—</div>
+                    <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+                </div>
+                <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+                <ul class="upc-contact-list">
+                    <li><div class="upc-contact-icon">📧</div><div class="upc-contact-text"><span class="label">Email</span><span class="value" id="upcContactEmail">—</span></div></li>
+                    <li><div class="upc-contact-icon">📱</div><div class="upc-contact-text"><span class="label">Phone</span><span class="value" id="upcContactPhone">Not added</span></div></li>
+                    <li><div class="upc-contact-icon">📅</div><div class="upc-contact-text"><span class="label">Member Since</span><span class="value" id="upcMemberSince">—</span></div></li>
+                </ul>
+                <div class="upc-divider"></div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+    <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+        <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+        <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+        <a href="company.html" onclick="closeMobileNav()"><span class="nav-icon">📄</span> Resume</a>
+        <a href="marriage.html" onclick="closeMobileNav()"><span class="nav-icon">💍</span> Biodata</a>
+        <a href="cv.html" onclick="closeMobileNav()"><span class="nav-icon">📑</span> CV Builder</a>
+        <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+        <div class="nav-divider"></div>
+        <button class="install-app-btn" onclick="closeMobileNav(); installAppDirectly()"><span class="nav-icon">📲</span> Install App</button>
+        <button onclick="closeMobileNav(); showShareModal()"><span class="nav-icon">🔗</span> Share App</button>
+    </div>
+</div>
+
+<!-- ═══════════════ CV FORM ═══════════════ -->
+<div class="form-container" id="cvForm">
+
+    <p id="authNotice" class="auth-notice">
+        ⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to create or save your CV.
+    </p>
+
+    <h1>📑 CV Builder</h1>
+
+    <!-- ── Personal Details ── -->
+    <div class="cv-section-head">
+        <h2>👤 Personal Details <span class="cv-req">Required</span></h2>
+    </div>
+    <input type="text"  id="name"    placeholder="Full Name *" required>
+    <input type="email" id="email"   placeholder="Email Address *" required>
+    <input type="tel"   id="mobile"  placeholder="Mobile Number *" required>
+    <div class="cv-row">
+        <input type="date" id="dob"    placeholder="Date of Birth">
+        <select id="gender" style="padding:12px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:white;font-size:14px;font-family:'Poppins',sans-serif;margin-bottom:12px;width:100%;outline:none;">
+            <option value="" style="background:#1a0533;">Gender</option>
+            <option value="Male" style="background:#1a0533;">Male</option>
+            <option value="Female" style="background:#1a0533;">Female</option>
+            <option value="Other" style="background:#1a0533;">Other</option>
+        </select>
+    </div>
+    <input type="text" id="address" placeholder="City / Full Address">
+    <div class="cv-row">
+        <input type="url"  id="linkedin" placeholder="LinkedIn URL (optional)">
+        <input type="url"  id="website"  placeholder="Portfolio / Website (optional)">
+    </div>
+
+    <!-- ── Career Objective ── -->
+    <div class="cv-section-head">
+        <h2>🎯 Career Objective <span class="cv-badge">Optional</span></h2>
+    </div>
+    <textarea id="objective" placeholder="Write a short career objective or professional summary (2–4 lines)..." rows="3" style="resize:vertical;"></textarea>
+
+    <!-- ── Education ── -->
+    <div class="cv-section-head">
+        <h2>🎓 Education <span class="cv-req">Required</span></h2>
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">📚 10th Standard</div>
+        <input type="text" id="school10"    placeholder="School Name *">
+        <div class="cv-row">
+            <input type="text" id="board10" placeholder="Board (e.g. CBSE, GSEB)">
+            <input type="text" id="year10"  placeholder="Passing Year">
+        </div>
+        <input type="text" id="percent10" placeholder="Percentage / CGPA">
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">📗 12th / HSC / Diploma</div>
+        <input type="text" id="school12"    placeholder="College / School Name">
+        <div class="cv-row">
+            <input type="text" id="board12" placeholder="Board / Stream">
+            <input type="text" id="year12"  placeholder="Passing Year">
+        </div>
+        <input type="text" id="percent12" placeholder="Percentage / CGPA">
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">🏛️ Degree / Graduation</div>
+        <input type="text" id="degree"      placeholder="Degree (e.g. B.Tech, BCA, B.Com)">
+        <input type="text" id="university"  placeholder="University / College Name">
+        <div class="cv-row">
+            <input type="text" id="gradYear"    placeholder="Passing Year">
+            <input type="text" id="gradPercent" placeholder="Percentage / CGPA">
+        </div>
+    </div>
+
+    <!-- ── Work Experience ── -->
+    <div class="cv-section-head">
+        <h2>💼 Work Experience <span class="cv-badge">Optional</span></h2>
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">Experience 1</div>
+        <input type="text" id="exp1Company"    placeholder="Company Name">
+        <input type="text" id="exp1Role"       placeholder="Job Title / Role">
+        <div class="cv-row">
+            <input type="text" id="exp1From"   placeholder="From (e.g. Jan 2022)">
+            <input type="text" id="exp1To"     placeholder="To (e.g. Dec 2023 or Present)">
+        </div>
+        <textarea id="exp1Desc" placeholder="Describe your responsibilities and achievements..." rows="2" style="resize:vertical;"></textarea>
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">Experience 2 (Optional)</div>
+        <input type="text" id="exp2Company"    placeholder="Company Name">
+        <input type="text" id="exp2Role"       placeholder="Job Title / Role">
+        <div class="cv-row">
+            <input type="text" id="exp2From"   placeholder="From">
+            <input type="text" id="exp2To"     placeholder="To">
+        </div>
+        <textarea id="exp2Desc" placeholder="Describe your responsibilities..." rows="2" style="resize:vertical;"></textarea>
+    </div>
+
+    <!-- ── Skills ── -->
+    <div class="cv-section-head">
+        <h2>⚡ Skills <span class="cv-req">Required</span></h2>
+    </div>
+    <input type="text" id="technicalSkills" placeholder="Technical Skills * (e.g. Python, Java, React, Photoshop)">
+    <input type="text" id="softSkills"      placeholder="Soft Skills (e.g. Leadership, Communication, Teamwork)">
+
+    <!-- ── Projects ── -->
+    <div class="cv-section-head">
+        <h2>🚀 Projects <span class="cv-badge">Optional</span></h2>
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">Project 1</div>
+        <input type="text" id="proj1Name" placeholder="Project Name">
+        <input type="text" id="proj1Tech" placeholder="Technologies Used (e.g. React, Node.js, Firebase)">
+        <textarea id="proj1Desc" placeholder="Brief description of the project..." rows="2" style="resize:vertical;"></textarea>
+    </div>
+
+    <div class="cv-group">
+        <div class="cv-group-title">Project 2 (Optional)</div>
+        <input type="text" id="proj2Name" placeholder="Project Name">
+        <input type="text" id="proj2Tech" placeholder="Technologies Used">
+        <textarea id="proj2Desc" placeholder="Brief description..." rows="2" style="resize:vertical;"></textarea>
+    </div>
+
+    <!-- ── Certifications ── -->
+    <div class="cv-section-head">
+        <h2>🏅 Certifications <span class="cv-badge">Optional</span></h2>
+    </div>
+    <textarea id="certifications" placeholder="List your certifications (e.g. Google Cloud Associate – 2023, AWS Solutions Architect – 2022)" rows="2" style="resize:vertical;"></textarea>
+
+    <!-- ── Languages Known ── -->
+    <div class="cv-section-head">
+        <h2>🌐 Languages Known <span class="cv-badge">Optional</span></h2>
+    </div>
+    <input type="text" id="languages" placeholder="e.g. Hindi (Fluent), English (Proficient), Gujarati (Native)">
+
+    <!-- ── Hobbies & Interests ── -->
+    <div class="cv-section-head">
+        <h2>🎨 Hobbies &amp; Interests <span class="cv-badge">Optional</span></h2>
+    </div>
+    <input type="text" id="hobbies" placeholder="e.g. Photography, Coding, Reading, Cricket">
+
+    <!-- ── Salary Expected ── -->
+    <div class="cv-section-head">
+        <h2>💰 Professional Info <span class="cv-badge">Optional</span></h2>
+    </div>
+    <div class="cv-row">
+        <input type="text" id="salary"     placeholder="Expected Salary (e.g. ₹4 LPA)">
+        <input type="text" id="occupation" placeholder="Current Designation / Role">
+    </div>
+
+    <!-- ── Photo ── -->
+    <div class="cv-section-head">
+        <h2>📷 Profile Photo <span class="cv-badge">Optional</span></h2>
+    </div>
+    <input type="file" id="photo" accept="image/*">
+    <img id="preview" width="110" height="110" style="display:none; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.5); margin:10px auto;">
+
+    <!-- ── Theme Selector ── -->
+    <div class="theme-selector-label">🎨 Select CV Theme</div>
+    <div class="theme-grid">
+        <div class="theme-card active" data-theme="cv-modern" onclick="selectTheme(this,'cv-modern')">
+            <div class="theme-preview tp-cv-modern"></div>
+            <div class="theme-card-name">Modern Teal</div>
+            <div class="theme-card-desc">Teal hero + clean layout</div>
+        </div>
+        <div class="theme-card" data-theme="cv-dark" onclick="selectTheme(this,'cv-dark')">
+            <div class="theme-preview tp-cv-dark">
+                <div class="tp-cv-dark-side"></div>
+                <div class="tp-cv-dark-main">
+                    <div class="tp-cv-dark-line"></div>
+                    <div class="tp-cv-dark-line short"></div>
+                </div>
+            </div>
+            <div class="theme-card-name">Dark Professional</div>
+            <div class="theme-card-desc">Midnight sidebar + white</div>
+        </div>
+    </div>
+
+    <!-- ── AI Theme Search ── -->
+    <div class="ai-theme-search-panel" id="aiThemeSection">
+        <div class="ai-theme-label">🤖 AI Theme Search <span style="font-size:11px;background:linear-gradient(135deg,#10b981,#06b6d4);padding:2px 8px;border-radius:20px;font-weight:600;">Powered by Gemini</span></div>
+        <div class="ai-theme-sublabel">Describe your ideal CV look and AI will generate a matching theme instantly</div>
+        <div class="ai-theme-input-row">
+            <input type="text" id="aiThemePrompt" placeholder="e.g. clean minimal white, dark tech, teal modern..." autocomplete="off">
+            <button type="button" class="ai-theme-search-btn" id="aiThemeSearchBtn">
+                <span>✨</span> Search Theme
+            </button>
+        </div>
+        <div class="ai-theme-status" id="aiThemeStatus">Type a theme description and press Search!</div>
+    </div>
+
+    <!-- ── Action Buttons ── -->
+    <br>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+        <button type="button" onclick="generateCV()">💾 Save CV</button>
+        <button type="button" onclick="openPDF('cv',false)">📥 Download PDF</button>
+    </div>
+
+    <!-- ── Preview Section ── -->
+    <div id="previewSection">
+        <p>✅ CV saved! Preview your designed PDF:</p>
+        <button class="preview-btn"    onclick="previewPDF('cv')">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('cv',false)">📊 Download PDF</button>
+    </div>
+
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+        <a href="index.html" class="bottom-nav-item"><div class="bnav-icon">🏠</div><span class="bnav-label">Home</span></a>
+        <a href="company.html" class="bottom-nav-item"><div class="bnav-icon">📄</div><span class="bnav-label">Resume</span></a>
+        <a href="marriage.html" class="bottom-nav-item"><div class="bnav-icon">💍</div><span class="bnav-label">Biodata</span></a>
+        <a href="cv.html" class="bottom-nav-item active"><div class="bnav-icon">📑</div><span class="bnav-label">CV</span></a>
+        <a href="dashboard.html" class="bottom-nav-item"><div class="bnav-icon">📊</div><span class="bnav-label">Dashboard</span></a>
+    </div>
+</nav>
+
+<!-- SCRIPTS -->
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+
+/** Collect all CV form fields */
+function collectCVData() {
+    return {
+        type:           'cv',
+        theme:          getSelectedTheme('cv-modern'),
+        border:         localStorage.getItem('selectedBorder') || 'none',
+        // Personal
+        name:           document.getElementById('name')?.value?.trim()    || '',
+        email:          document.getElementById('email')?.value?.trim()   || '',
+        mobile:         document.getElementById('mobile')?.value?.trim()  || '',
+        dob:            document.getElementById('dob')?.value             || '',
+        gender:         document.getElementById('gender')?.value          || '',
+        address:        document.getElementById('address')?.value         || '',
+        linkedin:       document.getElementById('linkedin')?.value        || '',
+        website:        document.getElementById('website')?.value         || '',
+        // Objective
+        objective:      document.getElementById('objective')?.value       || '',
+        // Education
+        school10:       document.getElementById('school10')?.value        || '',
+        board10:        document.getElementById('board10')?.value         || '',
+        year10:         document.getElementById('year10')?.value          || '',
+        percent10:      document.getElementById('percent10')?.value       || '',
+        school12:       document.getElementById('school12')?.value        || '',
+        board12:        document.getElementById('board12')?.value         || '',
+        year12:         document.getElementById('year12')?.value          || '',
+        percent12:      document.getElementById('percent12')?.value       || '',
+        degree:         document.getElementById('degree')?.value          || '',
+        university:     document.getElementById('university')?.value      || '',
+        gradYear:       document.getElementById('gradYear')?.value        || '',
+        gradPercent:    document.getElementById('gradPercent')?.value     || '',
+        // Experience
+        exp1Company:    document.getElementById('exp1Company')?.value     || '',
+        exp1Role:       document.getElementById('exp1Role')?.value        || '',
+        exp1From:       document.getElementById('exp1From')?.value        || '',
+        exp1To:         document.getElementById('exp1To')?.value          || '',
+        exp1Desc:       document.getElementById('exp1Desc')?.value        || '',
+        exp2Company:    document.getElementById('exp2Company')?.value     || '',
+        exp2Role:       document.getElementById('exp2Role')?.value        || '',
+        exp2From:       document.getElementById('exp2From')?.value        || '',
+        exp2To:         document.getElementById('exp2To')?.value          || '',
+        exp2Desc:       document.getElementById('exp2Desc')?.value        || '',
+        // Skills
+        technicalSkills: document.getElementById('technicalSkills')?.value || '',
+        softSkills:      document.getElementById('softSkills')?.value      || '',
+        // Projects
+        proj1Name:      document.getElementById('proj1Name')?.value       || '',
+        proj1Tech:      document.getElementById('proj1Tech')?.value       || '',
+        proj1Desc:      document.getElementById('proj1Desc')?.value       || '',
+        proj2Name:      document.getElementById('proj2Name')?.value       || '',
+        proj2Tech:      document.getElementById('proj2Tech')?.value       || '',
+        proj2Desc:      document.getElementById('proj2Desc')?.value       || '',
+        // Others
+        certifications: document.getElementById('certifications')?.value  || '',
+        languages:      document.getElementById('languages')?.value       || '',
+        hobbies:        document.getElementById('hobbies')?.value         || '',
+        salary:         document.getElementById('salary')?.value          || '',
+        occupation:     document.getElementById('occupation')?.value      || '',
+        // School
+        school:         document.getElementById('school10')?.value        || '', // alias
+        includeQrCode:  document.getElementById("includeQrCode") ? document.getElementById("includeQrCode").checked : true
+    };
+}
+
+/** Save CV */
+window.generateCV = async function () {
+    if (!window.ensureAuth()) return;
+
+    const nameVal   = document.getElementById('name')?.value?.trim();
+    const mobileVal = document.getElementById('mobile')?.value?.trim();
+    const skillsVal = document.getElementById('technicalSkills')?.value?.trim();
+    const school10  = document.getElementById('school10')?.value?.trim();
+
+    if (!nameVal)   { shakeField('name');           showToast('⚠️ Full Name is required!', 'error');            document.getElementById('name')?.focus();           return; }
+    if (!mobileVal) { shakeField('mobile');         showToast('⚠️ Mobile Number is required!', 'error');        document.getElementById('mobile')?.focus();         return; }
+    if (!skillsVal) { shakeField('technicalSkills'); showToast('⚠️ Technical Skills are required!', 'error');   document.getElementById('technicalSkills')?.focus(); return; }
+    if (!school10)  { shakeField('school10');        showToast('⚠️ 10th School Name is required!', 'error');    document.getElementById('school10')?.focus();        return; }
+
+    if (!window.increaseCount()) return;
+
+    const data = collectCVData();
+
+    const photoBase64 = await getPhotoBase64();
+    if (photoBase64) data.photoURL = photoBase64;
+
+    data.docId = (Date.now().toString(36) + Math.random().toString(36).substr(2,5)).toUpperCase();
+
+    localStorage.setItem('savedCV',  JSON.stringify(data));
+    localStorage.setItem('pdfData',  JSON.stringify(data));
+
+    if (typeof window.saveLocalHistory === 'function') {
+        window.saveLocalHistory("cv", data);
+    }
+
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('cv', data);
+    }
+
+    showToast('✅ CV saved! Click Preview to see it.');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+/** Preview CV PDF */
+window.previewPDF = window.previewPDF || function(type) {
+    window.openPDF(type, true);
+};
+
+/** Override openPDF for 'cv' type */
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'cv') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = collectCVData();
+    if (!data.name) { showToast('⚠️ Please enter your name first!', 'error'); return; }
+    const photoBase64 = await getPhotoBase64();
+    if (photoBase64) data.photoURL = photoBase64;
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+</script>
+
+</body>
+</html>

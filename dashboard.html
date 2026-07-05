@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6a11cb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Smart Biodata Builder – Your personal dashboard. Track Resumes, Biodatas and CVs in real time.">
+    <title>Dashboard – Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ─── Welcome ─── */
+        .dash-welcome { text-align:center; margin-bottom:28px; padding:10px 0 0; }
+        .dash-welcome h1 {
+            font-size:2rem; font-weight:800;
+            background: linear-gradient(90deg,#fff 20%,#f9a8d4 50%,#c4b5fd 80%);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+            margin-bottom:6px;
+        }
+        .dash-welcome p { font-size:14px; color:rgba(255,255,255,0.6); }
+
+        /* ─── Live badge ─── */
+        .live-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            background:rgba(17,203,106,0.18); border:1px solid rgba(17,203,106,0.35);
+            color:#11cb6a; font-size:11px; font-weight:700;
+            padding:4px 10px; border-radius:20px; margin-left:10px; letter-spacing:0.5px;
+        }
+        .live-dot {
+            width:7px; height:7px; border-radius:50%; background:#11cb6a;
+            animation: livePulse 1.4s ease-in-out infinite;
+        }
+        @keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+        /* ─── Stats grid ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border: 1.5px solid rgba(255,255,255,0.18);
+            border-radius: 20px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content:''; position:absolute; inset:0;
+            background: var(--card-glow, rgba(255,255,255,0));
+            opacity:0; transition: opacity 0.3s;
+        }
+        .stat-card:hover { transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,0.25); }
+        .stat-card:hover::before { opacity:1; }
+        .stat-card:active { transform:scale(0.97); }
+
+        .stat-card.resume-card { --card-glow: linear-gradient(135deg,rgba(106,17,203,0.2),rgba(37,117,252,0.2)); }
+        .stat-card.bio-card    { --card-glow: linear-gradient(135deg,rgba(236,72,153,0.2),rgba(251,113,133,0.2)); }
+        .stat-card.cv-card     { --card-glow: linear-gradient(135deg,rgba(16,185,129,0.2),rgba(6,182,212,0.2)); }
+        .stat-card.plan-card   { --card-glow: linear-gradient(135deg,rgba(245,158,11,0.2),rgba(251,191,36,0.2)); }
+
+        .stat-icon { font-size:32px; margin-bottom:8px; }
+        .stat-num  { font-size:2.6rem; font-weight:800; color:white; transition:transform 0.3s,opacity 0.3s; line-height:1; }
+        .stat-label { font-size:12px; color:rgba(255,255,255,0.65); margin-top:6px; font-weight:500; }
+        .stat-hint  { font-size:10px; color:rgba(255,255,255,0.35); margin-top:4px; }
+
+        /* gradient numbers */
+        .stat-card.resume-card .stat-num { background:linear-gradient(135deg,#c4b5fd,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .stat-card.bio-card    .stat-num { background:linear-gradient(135deg,#f9a8d4,#fb7185); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .stat-card.cv-card     .stat-num { background:linear-gradient(135deg,#6ee7b7,#22d3ee); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+        /* ─── History Modal ─── */
+        .hist-modal-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px);
+            z-index:9000; display:none; align-items:flex-end; justify-content:center;
+        }
+        .hist-modal-overlay.open { display:flex; animation:histSlideUp 0.3s ease; }
+        @keyframes histSlideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+        .hist-modal {
+            background: linear-gradient(160deg,#1a0533 0%,#0a1628 100%);
+            border-radius: 28px 28px 0 0;
+            width: 100%; max-width: 680px;
+            max-height: 80vh;
+            padding: 24px 20px;
+            overflow-y: auto;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .hist-modal-header {
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:18px; padding-bottom:14px;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+        }
+        .hist-modal-title { font-size:18px; font-weight:700; color:white; }
+        .hist-close-btn {
+            width:34px; height:34px; border-radius:50%; border:none;
+            background:rgba(255,255,255,0.12); color:white; font-size:18px;
+            cursor:pointer; display:flex; align-items:center; justify-content:center;
+            transition:background 0.2s;
+        }
+        .hist-close-btn:hover { background:rgba(255,255,255,0.25); }
+
+        .hist-item {
+            display:flex; align-items:center; gap:12px;
+            background:rgba(255,255,255,0.07);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:14px; padding:12px 14px; margin-bottom:10px;
+            transition:background 0.2s; cursor:pointer;
+        }
+        .hist-item:hover { background:rgba(255,255,255,0.14); }
+        .hist-item-icon { font-size:26px; flex-shrink:0; }
+        .hist-item-info { flex:1; min-width:0; }
+        .hist-item-name { font-size:15px; font-weight:700; color:white; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .hist-item-meta { font-size:11px; color:rgba(255,255,255,0.45); margin-top:2px; }
+        .hist-open-btn {
+            flex-shrink:0; padding:7px 14px; border-radius:10px;
+            background:linear-gradient(135deg,#6a11cb,#2575fc);
+            border:none; color:white; font-size:12px; font-weight:700;
+            cursor:pointer; font-family:'Poppins',sans-serif; white-space:nowrap;
+            transition:transform 0.2s, box-shadow 0.2s;
+        }
+        .hist-open-btn:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(106,17,203,0.4); }
+        .hist-empty { text-align:center; padding:30px; color:rgba(255,255,255,0.4); font-size:14px; }
+
+        /* ─── Last doc cards ─── */
+        #lastDocSection { margin-top:20px; display:flex; flex-direction:column; gap:12px; }
+        .last-doc-card {
+            display:flex; align-items:center; gap:14px;
+            background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14);
+            border-radius:16px; padding:14px 16px;
+            animation:fadeInDoc 0.4s ease both; transition:background 0.2s;
+        }
+        .last-doc-card:hover { background:rgba(255,255,255,0.14); }
+        @keyframes fadeInDoc { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        
+        /* ─── Chill Zone Stats ─── */
+        .chill-stats-card {
+            background: rgba(106, 17, 203, 0.15);
+            border: 1px solid rgba(106, 17, 203, 0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+        .chill-stats-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chill-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .cstat-item {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        .cstat-val { font-size: 18px; font-weight: 800; color: #fff; }
+        .cstat-lbl { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 4px; }
+        
+        .last-doc-icon { font-size:30px; flex-shrink:0; }
+        .last-doc-info { flex:1; min-width:0; }
+        .last-doc-title { font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:rgba(255,255,255,0.45); margin-bottom:2px; }
+        .last-doc-name { font-size:16px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .last-doc-meta { font-size:12px; color:rgba(255,255,255,0.5); margin-top:2px; }
+        .last-doc-edit {
+            flex-shrink:0; padding:7px 14px; border-radius:10px;
+            background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);
+            color:#fff; font-size:13px; font-weight:600; text-decoration:none; transition:background 0.2s;
+        }
+        .last-doc-edit:hover { background:rgba(255,255,255,0.22); color:#fff; }
+
+        /* ─── Quick actions ─── */
+        .quick-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
+        .quick-btn {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:11px 20px; border-radius:14px;
+            background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2);
+            color:#fff; text-decoration:none; font-size:13px; font-weight:600;
+            transition:all 0.2s; cursor:pointer;
+        }
+        .quick-btn:hover { background:rgba(255,255,255,0.24); transform:translateY(-3px); color:#fff; }
+
+        @media(max-width:480px) {
+            .dash-welcome h1 { font-size:1.5rem; }
+            .last-doc-meta { display:none; }
+            .hist-modal { padding:20px 14px; }
+        }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<!-- HISTORY MODAL -->
+<div class="hist-modal-overlay" id="histModal" onclick="closeHistModal(event)">
+    <div class="hist-modal">
+        <div class="hist-modal-header">
+            <div class="hist-modal-title" id="histModalTitle">📄 Resume History</div>
+            <button class="hist-close-btn" onclick="closeHistModal()">✕</button>
+        </div>
+        <div id="histModalBody">
+            <div class="hist-empty">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<!-- PREMIUM BAND -->
+<div id="premiumBand" class="premium-band" style="display:none;">
+    <div class="band-content"><span>★</span><span id="premiumBandText">Premium access</span></div>
+    <a id="premiumBandBtn" href="payment.html" class="premium-btn">Upgrade</a>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="company.html">Resume</a>
+        <a href="marriage.html">Biodata</a>
+        <a href="cv.html">CV</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px;display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()" title="Click to change photo">
+                        <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                        <div class="upc-cam-overlay">📷</div>
+                    </div>
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email"    id="upcEmail">—</div>
+                    <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+                </div>
+                <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+                <ul class="upc-contact-list">
+                    <li><div class="upc-contact-icon">📧</div><div class="upc-contact-text"><span class="label">Email</span><span class="value" id="upcContactEmail">—</span></div></li>
+                    <li><div class="upc-contact-icon">📱</div><div class="upc-contact-text"><span class="label">Phone</span><span class="value" id="upcContactPhone">Not added</span></div></li>
+                    <li><div class="upc-contact-icon">📅</div><div class="upc-contact-text"><span class="label">Member Since</span><span class="value" id="upcMemberSince">—</span></div></li>
+                    <li><div class="upc-contact-icon">🌐</div><div class="upc-contact-text"><span class="label">User ID</span><span class="value" id="upcUserId">—</span></div></li>
+                </ul>
+                <div class="upc-divider"></div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+    <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+        <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+        <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+        <a href="#" onclick="closeMobileNav(); return openProtectedPage('company.html')"><span class="nav-icon">📄</span> Resume</a>
+        <a href="#" onclick="closeMobileNav(); return openProtectedPage('marriage.html')"><span class="nav-icon">💍</span> Biodata</a>
+        <a href="cv.html" onclick="closeMobileNav()"><span class="nav-icon">📑</span> CV Builder</a>
+        <a href="meeting-minutes.html" onclick="closeMobileNav()"><span class="nav-icon">📝</span> Minutes</a>
+        <a href="performance-review.html" onclick="closeMobileNav()"><span class="nav-icon">📈</span> Eval</a>
+        <a href="memo.html" onclick="closeMobileNav()"><span class="nav-icon">📄</span> Memo</a>
+        <a href="recommendation.html" onclick="closeMobileNav()"><span class="nav-icon">🎓</span> Letter</a>
+        <a href="invoice.html" onclick="closeMobileNav()"><span class="nav-icon">🧾</span> Invoice</a>
+        <a href="leave-request.html" onclick="closeMobileNav()"><span class="nav-icon">✉️</span> Leave</a>
+        <a href="proposal.html" onclick="closeMobileNav()"><span class="nav-icon">🚀</span> Proposal</a>
+        <a href="sop.html" onclick="closeMobileNav()"><span class="nav-icon">🎓</span> SOP</a>
+        <a href="certificate.html" onclick="closeMobileNav()"><span class="nav-icon">🏆</span> Certificate</a>
+        <a href="nda.html" onclick="closeMobileNav()"><span class="nav-icon">🤝</span> NDA</a>
+        <a href="offer-letter.html" onclick="closeMobileNav()"><span class="nav-icon">📝</span> Offer Letter</a>
+        <a href="receipt.html" onclick="closeMobileNav()"><span class="nav-icon">🧾</span> Receipt</a>
+        <a href="id-card.html" onclick="closeMobileNav()"><span class="nav-icon">🪪</span> ID Card</a>
+        <a href="chill.html" onclick="closeMobileNav()"><span class="nav-icon">🎮</span> Chill Zone</a>
+        <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+        <div class="nav-divider"></div>
+        <button class="install-app-btn" onclick="closeMobileNav(); installAppDirectly()"><span class="nav-icon">📲</span> Install App</button>
+        <button onclick="closeMobileNav(); showShareModal()"><span class="nav-icon">🔗</span> Share App</button>
+    </div>
+</div>
+
+<!-- DASHBOARD BODY -->
+<div class="form-container">
+
+    <!-- Welcome -->
+    <div class="dash-welcome">
+        <h1>Welcome back, <span id="dashGreetName">User</span> 👋</h1>
+        <p id="premiumStatus">Checking your plan…
+            <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+        </p>
+    </div>
+
+    <!-- Stats Grid — each card opens history modal on click -->
+    <div class="stats-grid">
+
+        <div class="stat-card resume-card" onclick="openHistModal('resume')" title="Click to view saved Resumes">
+            <div class="stat-icon">📄</div>
+            <div class="stat-num" id="resumeCount">0</div>
+            <div class="stat-label">Resumes Created</div>
+            <div class="stat-hint">Tap to view history</div>
+        </div>
+
+        <div class="stat-card bio-card" onclick="openHistModal('biodata')" title="Click to view saved Biodatas">
+            <div class="stat-icon">💍</div>
+            <div class="stat-num" id="bioCount">0</div>
+            <div class="stat-label">Biodatas Created</div>
+            <div class="stat-hint">Tap to view history</div>
+        </div>
+
+        <div class="stat-card cv-card" onclick="openHistModal('cv')" title="Click to view saved CVs">
+            <div class="stat-icon">📑</div>
+            <div class="stat-num" id="cvCount">0</div>
+            <div class="stat-label">CVs Created</div>
+            <div class="stat-hint">Tap to view history</div>
+        </div>
+
+        <div class="stat-card plan-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-num" id="plan" style="font-size:1.6rem;">Free</div>
+            <div class="stat-label">Current Plan</div>
+            <div class="stat-hint"><a href="payment.html" style="color:#fbbf24;text-decoration:none;">Upgrade →</a></div>
+        </div>
+
+    </div>
+
+    <!-- Load More Button -->
+    <div style="text-align: center; margin-top: 15px;">
+        <button id="loadMoreStatsBtn" onclick="toggleExtendedStats()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 10px 24px; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+            Load More Creations ▼
+        </button>
+    </div>
+    
+    <!-- Extended Stats Grid -->
+    <div class="stats-grid" id="extendedStatsGrid" style="display:none; margin-top: 20px; animation: fadeInDoc 0.4s ease both;">
+        <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Last saved documents (populated by Firestore onSnapshot) -->
+    <div id="lastDocSection"></div>
+
+    <!-- Chill Zone Stats -->
+    <div class="chill-stats-card" id="chillStatsCard" style="display:none;">
+        <div class="chill-stats-title">🎮 Chill Zone Best Scores</div>
+        <div class="chill-stats-grid">
+            <div class="cstat-item">
+                <div class="cstat-val" id="cstatMemory">-</div>
+                <div class="cstat-lbl">Memory Match</div>
+            </div>
+            <div class="cstat-item">
+                <div class="cstat-val" id="cstatFlappy">-</div>
+                <div class="cstat-lbl">Flappy Resume</div>
+            </div>
+            <div class="cstat-item">
+                <div class="cstat-val" id="cstatSnake">-</div>
+                <div class="cstat-lbl">Snake Score</div>
+            </div>
+            <div class="cstat-item">
+                <div class="cstat-val" id="cstatRunner">-</div>
+                <div class="cstat-lbl">Endless Runner</div>
+            </div>
+            <div class="cstat-item">
+                <div class="cstat-val" id="cstatParking">-</div>
+                <div class="cstat-lbl">Perfect Parks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <!-- Quick Actions -->
+    <div class="quick-actions" id="primaryQuickActions">
+        <a href="company.html" class="quick-btn">📝 Build Resume</a>
+        <a href="marriage.html" class="quick-btn">💍 Build Biodata</a>
+        <a href="cv.html" class="quick-btn">📑 Build CV</a>
+        <a href="meeting-minutes.html" class="quick-btn">📝 Minutes</a>
+        <a href="performance-review.html" class="quick-btn">📈 Evaluation</a>
+        <a href="memo.html" class="quick-btn">📄 Memo</a>
+        <a href="recommendation.html" class="quick-btn">🎓 Letter</a>
+        <a href="invoice.html" class="quick-btn">🧾 Invoice</a>
+    </div>
+    
+    <div style="text-align: center; margin-top: 15px;">
+        <button id="toggleQuickActionsBtn" onclick="toggleQuickActions()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 8px 20px; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+            Show More Actions ▼
+        </button>
+    </div>
+
+    <div class="quick-actions" id="extendedQuickActions" style="display: none; margin-top: 15px; animation: fadeInDoc 0.4s ease both;">
+        <a href="leave-request.html" class="quick-btn">✉️ Leave</a>
+        <a href="proposal.html" class="quick-btn">🚀 Proposal</a>
+        <a href="sop.html" class="quick-btn">🎓 SOP</a>
+        <a href="certificate.html" class="quick-btn">🏆 Certificate</a>
+        <a href="nda.html" class="quick-btn">🤝 NDA</a>
+        <a href="offer-letter.html" class="quick-btn">📝 Offer Letter</a>
+        <a href="receipt.html" class="quick-btn">🧾 Receipt</a>
+        <a href="id-card.html" class="quick-btn">🪪 ID Card</a>
+        <a href="experience-letter.html" class="quick-btn">🏢 Experience Letter</a>
+        <a href="event-ticket.html" class="quick-btn">🎟️ Event Ticket</a>
+        <a href="cover-letter.html" class="quick-btn">✉️ AI Cover Letter</a>
+        <a href="business-card.html" class="quick-btn">📱 Business Card</a>
+        <a href="lesson-plan.html" class="quick-btn">📚 Lesson Plan</a>
+        <a href="report-card.html" class="quick-btn">📊 Report Card</a>
+        <a href="school-notice.html" class="quick-btn">📢 School Notice</a>
+        <a href="fee-receipt.html" class="quick-btn">💰 Fee Receipt</a>
+        <a href="transfer-certificate.html" class="quick-btn">🎓 Transfer Certificate</a>
+        <a href="passport-photo.html" class="quick-btn">📸 Passport Photo</a>
+        <a href="image-compressor.html" class="quick-btn">🗜️ Image Compressor</a>
+        <a href="chill.html" class="quick-btn">🎮 Chill Zone</a>
+        <a href="payment.html" class="quick-btn">⚡ Upgrade</a>
+        <button class="quick-btn" onclick="showShareModal()">🔗 Share App</button>
+    </div>
+    <!-- Premium Payment History -->
+    <div style="margin-top: 50px;">
+        <h3 style="text-align:center; margin-bottom: 20px; font-size: 18px; color: #11cb6a;">Premium Payment History</h3>
+        <div id="paymentHistoryContainer" style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 20px; text-align: left; max-height: 300px; overflow-y: auto;">
+            Loading...
+        </div>
+    </div>
+
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+        <a href="index.html" class="bottom-nav-item"><div class="bnav-icon">🏠</div><span class="bnav-label">Home</span></a>
+        <a href="company.html" class="bottom-nav-item"><div class="bnav-icon">📄</div><span class="bnav-label">Resume</span></a>
+        <a href="marriage.html" class="bottom-nav-item"><div class="bnav-icon">💍</div><span class="bnav-label">Biodata</span></a>
+        <a href="cv.html" class="bottom-nav-item"><div class="bnav-icon">📑</div><span class="bnav-label">CV</span></a>
+        <a href="dashboard.html" class="bottom-nav-item active"><div class="bnav-icon">📊</div><span class="bnav-label">Dashboard</span></a>
+    </div>
+</nav>
+
+<!-- SCRIPTS -->
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+
+/* ── History Modal ── */
+const TYPE_META = {
+    resume:  { icon:'📄', label:'Resume History',  history:'resumeHistory',  page:'company.html' },
+    biodata: { icon:'💍', label:'Biodata History', history:'biodataHistory', page:'marriage.html' },
+    cv:      { icon:'📑', label:'CV History',      history:'cvHistory',      page:'cv.html' },
+    'meeting-minutes': { icon:'📝', label:'Minutes History', history:'meeting-minutesHistory', page:'meeting-minutes.html' },
+    'performance-review': { icon:'📈', label:'Evaluation History', history:'performance-reviewHistory', page:'performance-review.html' },
+    'memo': { icon:'📄', label:'Memo History', history:'memoHistory', page:'memo.html' },
+    'recommendation': { icon:'🎓', label:'Recommendation History', history:'recommendationHistory', page:'recommendation.html' },
+    'invoice': { icon:'🧾', label:'Invoice History', history:'invoiceHistory', page:'invoice.html' },
+    'leave-request': { icon:'✉️', label:'Leave Request History', history:'leave-requestHistory', page:'leave-request.html' },
+    'proposal': { icon:'🚀', label:'Proposal History', history:'proposalHistory', page:'proposal.html' },
+    'sop': { icon:'🎓', label:'SOP History', history:'sopHistory', page:'sop.html' },
+    'certificate': { icon:'🏆', label:'Certificate History', history:'certificateHistory', page:'certificate.html' },
+    'nda': { icon:'🤝', label:'NDA History', history:'ndaHistory', page:'nda.html' },
+    'offer-letter': { icon:'📝', label:'Offer Letter History', history:'offer-letterHistory', page:'offer-letter.html' },
+    'receipt': { icon:'🧾', label:'Receipt History', history:'receiptHistory', page:'receipt.html' },
+    'id-card': { icon:'🪪', label:'ID Card History', history:'id-cardHistory', page:'id-card.html' },
+    'experience': { icon:'🏢', label:'Experience Letter History', history:'experienceHistory', page:'experience-letter.html' },
+    'ticket': { icon:'🎟️', label:'Event Ticket History', history:'ticketHistory', page:'event-ticket.html' },
+    'lesson-plan': { icon:'📚', label:'Lesson Plan History', history:'lesson-planHistory', page:'lesson-plan.html' },
+    'report-card': { icon:'📊', label:'Report Card History', history:'report-cardHistory', page:'report-card.html' },
+    'school-notice': { icon:'📢', label:'School Notice History', history:'school-noticeHistory', page:'school-notice.html' },
+    'fee-receipt': { icon:'💰', label:'Fee Receipt History', history:'fee-receiptHistory', page:'fee-receipt.html' },
+    'transfer-certificate': { icon:'🎓', label:'TC History', history:'transfer-certificateHistory', page:'transfer-certificate.html' }
+};
+
+window.renderExtendedStats = function() {
+    const container = document.getElementById('extendedStatsGrid');
+    if (!container || container.dataset.rendered) return;
+    
+    const extraTypes = Object.keys(TYPE_META).filter(k => !['resume','biodata','cv'].includes(k));
+    let html = '';
+    
+    extraTypes.forEach(type => {
+        const meta = TYPE_META[type];
+        const labelWords = meta.label.replace(' History', '');
+        
+        html += `
+        <div class="stat-card" onclick="openHistModal('${type}')" title="Click to view saved ${labelWords}s" style="background: rgba(255,255,255,0.05);">
+            <div class="stat-icon">${meta.icon}</div>
+            <div class="stat-num" id="${type}Count" style="color:white;">0</div>
+            <div class="stat-label">${labelWords}</div>
+            <div class="stat-hint">Tap to view history</div>
+        </div>`;
+    });
+    
+    container.innerHTML = html;
+    container.dataset.rendered = 'true';
+};
+
+window.toggleExtendedStats = function() {
+    const container = document.getElementById('extendedStatsGrid');
+    const btn = document.getElementById('loadMoreStatsBtn');
+    
+    if (container.style.display === 'none') {
+        window.renderExtendedStats();
+        container.style.display = 'grid';
+        btn.innerHTML = 'Load Less ▲';
+        window.updateDashboardCounts(); 
+    } else {
+        container.style.display = 'none';
+        btn.innerHTML = 'Load More Creations ▼';
+    }
+};
+
+window.updateDashboardCounts = function() {
+    const fsData = window._dashData || {};
+    
+    const container = document.getElementById('extendedStatsGrid');
+    if (container && container.style.display !== 'none' && !container.dataset.rendered) {
+        window.renderExtendedStats();
+    }
+    
+    Object.keys(TYPE_META).forEach(type => {
+        const meta = TYPE_META[type];
+        const user = window.currentUser;
+        const uidSuffix = user ? '_' + user.uid : '';
+        const fsHistory = fsData[meta.history] || [];
+        const localHistory = JSON.parse(localStorage.getItem(meta.history + uidSuffix) || '[]');
+        
+        const mergedMap = new Map();
+        localHistory.forEach(item => mergedMap.set(item.docId, item));
+        fsHistory.forEach(item => mergedMap.set(item.docId, item));
+        
+        const count = mergedMap.size;
+        const elId = type === 'biodata' ? 'bioCount' : type + 'Count';
+        const el = document.getElementById(elId);
+        if (el && parseInt(el.textContent) !== count) {
+            el.style.transition = "transform 0.3s ease, opacity 0.3s ease";
+            el.style.transform = "scale(1.3)";
+            el.style.opacity = "0.4";
+            setTimeout(() => {
+                el.textContent = count;
+                el.style.transform = "scale(1)";
+                el.style.opacity = "1";
+            }, 300);
+        }
+    });
+};
+
+window.addEventListener('DOMContentLoaded', window.updateDashboardCounts);
+window.addEventListener('storage', window.updateDashboardCounts);
+    window.addEventListener('localHistoryUpdated', updateDashboardCounts);
+    window.addEventListener('dashDataUpdated', updateDashboardCounts); // update if user goes premium
+    
+    // Check chill zone stats when dashboard loads
+    window.addEventListener('authStateUpdated', updateChillStats);
+    
+    function updateChillStats() {
+        const user = window.currentUser;
+        if (!user) return;
+        
+        const m = localStorage.getItem(`chill_score_memory_${user.uid}`);
+        const f = localStorage.getItem(`chill_score_flappy_${user.uid}`);
+        const s = localStorage.getItem(`chill_score_snake_${user.uid}`);
+        const r = localStorage.getItem(`chill_score_runner_${user.uid}`);
+        const p = localStorage.getItem(`chill_score_parking_${user.uid}`);
+        
+        if (m || f || s || r || p) {
+            document.getElementById('chillStatsCard').style.display = 'block';
+            if (m) document.getElementById('cstatMemory').textContent = m;
+            if (f) document.getElementById('cstatFlappy').textContent = f;
+            if (s) document.getElementById('cstatSnake').textContent = s;
+            if (r) document.getElementById('cstatRunner').textContent = r;
+            if (p) document.getElementById('cstatParking').textContent = p;
+        }
+    }
+
+window.openHistModal = function(type) {
+    const meta = TYPE_META[type];
+    if (!meta) return;
+    document.getElementById('histModalTitle').textContent = meta.icon + ' ' + meta.label;
+
+    const fsData = window._dashData || {};
+    const user = window.currentUser;
+    const uidSuffix = user ? '_' + user.uid : '';
+    const fsHistory = fsData[meta.history] || [];
+    const localHistory = JSON.parse(localStorage.getItem(meta.history + uidSuffix) || '[]');
+    
+    // Merge by docId
+    const mergedMap = new Map();
+    localHistory.forEach(item => mergedMap.set(item.docId, item));
+    fsHistory.forEach(item => mergedMap.set(item.docId, item));
+    
+    const history = Array.from(mergedMap.values())
+                         .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+
+    const body = document.getElementById('histModalBody');
+    if (!history.length) {
+        body.innerHTML = `<div class="hist-empty">📭 No ${type}s created yet.<br><a href="${meta.page}" style="color:#c4b5fd;font-weight:700;text-decoration:none;">Create your first ${type} →</a></div>`;
+    } else {
+        body.innerHTML = history.map((item, i) => {
+            const date = item.savedAt ? new Date(item.savedAt).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+            return `<div class="hist-item" onclick="reopenDoc('${type}', ${i})">
+                <div class="hist-item-icon">${meta.icon}</div>
+                <div class="hist-item-info">
+                    <div class="hist-item-name">${item.name || '(No Name)'}</div>
+                    <div class="hist-item-meta">${item.email || item.mobile || ''} · ${date} · ${item.theme || 'Default theme'}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <button class="hist-open-btn" onclick="event.stopPropagation(); reopenDoc('${type}',${i})">Open PDF</button>
+                    <div style="display:flex; gap:6px;">
+                        <button style="background:rgba(255,255,255,0.1); border:none; padding:4px 8px; border-radius:6px; color:#fff; font-size:11px; cursor:pointer;" onclick="event.stopPropagation(); window.duplicateLocalHistory('${type}', '${item.docId}'); openHistModal('${type}');">Copy</button>
+                        <button style="background:rgba(255,0,0,0.3); border:none; padding:4px 8px; border-radius:6px; color:#fff; font-size:11px; cursor:pointer;" onclick="event.stopPropagation(); window.deleteLocalHistory('${type}', '${item.docId}'); openHistModal('${type}');">Delete</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    document.getElementById('histModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closeHistModal = function(e) {
+    if (e && e.target !== document.getElementById('histModal')) return;
+    document.getElementById('histModal').classList.remove('open');
+    document.body.style.overflow = '';
+};
+
+window.reopenDoc = function(type, index) {
+    const fsData = window._dashData || {};
+    const meta = TYPE_META[type];
+    const user = window.currentUser;
+    const uidSuffix = user ? '_' + user.uid : '';
+    const fsHistory = fsData[meta.history] || [];
+    const localHistory = JSON.parse(localStorage.getItem(meta.history + uidSuffix) || '[]');
+    
+    const mergedMap = new Map();
+    localHistory.forEach(item => mergedMap.set(item.docId, item));
+    fsHistory.forEach(item => mergedMap.set(item.docId, item));
+    
+    const history = Array.from(mergedMap.values())
+                         .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+    const item = history[index];
+    if (!item) return;
+    localStorage.setItem('pdfData', JSON.stringify({...item, type}));
+    window.open('pdf.html?preview=1', '_blank');
+};
+
+/* ── Premium Payment History ── */
+window.updatePaymentHistoryUI = function() {
+    const container = document.getElementById('paymentHistoryContainer');
+    if (!container) return;
+    
+    let history = [];
+    if (typeof window.getPaymentHistory === 'function') {
+        history = window.getPaymentHistory();
+    } else {
+        history = JSON.parse(localStorage.getItem('premiumPaymentHistory') || '[]');
+    }
+
+    if (window.currentUser && window.currentUser.uid) {
+        history = history.filter(txn => txn.userId === window.currentUser.uid);
+    }
+    
+    if (history.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color: rgba(255,255,255,0.5);">No payment transactions found.</div>';
+        return;
+    }
+    
+    container.innerHTML = history.map(txn => {
+        const date = new Date(txn.date).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+        const isSuccess = txn.status === 'Success';
+        const color = isSuccess ? '#11cb6a' : '#ff4444';
+        const icon = isSuccess ? '✅' : '❌';
+        
+        return `
+            <div style="background: rgba(255,255,255,0.08); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid ${color};">
+                <div>
+                    <div style="font-weight: bold; color: #fff; margin-bottom: 4px;">${icon} ${txn.mode} Payment</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.5); font-family: monospace;">TXN ID: ${txn.txId}</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px;">${date}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-weight: 800; color: ${color}; font-size: 16px;">₹${txn.amount}</div>
+                    <div style="font-size: 11px; color: ${color}; text-transform: uppercase;">${txn.status}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+};
+
+window.addEventListener('DOMContentLoaded', window.updatePaymentHistoryUI);
+window.addEventListener('authStateUpdated', window.updatePaymentHistoryUI);
+window.addEventListener('paymentHistoryChanged', window.updatePaymentHistoryUI);
+window.addEventListener('load', window.updatePaymentHistoryUI);
+
+window.toggleQuickActions = function() {
+    const container = document.getElementById('extendedQuickActions');
+    const btn = document.getElementById('toggleQuickActionsBtn');
+    
+    if (container.style.display === 'none') {
+        container.style.display = 'flex';
+        btn.innerHTML = 'Show Less ▲';
+    } else {
+        container.style.display = 'none';
+        btn.innerHTML = 'Show More Actions ▼';
+    }
+};
+
+</script>
+
+</body>
+</html>

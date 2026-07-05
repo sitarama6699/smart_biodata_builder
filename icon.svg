@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#6a11cb"/>
+      <stop offset="40%"  stop-color="#2575fc"/>
+      <stop offset="70%"  stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="doc1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="doc2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#fdf4ff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#f0fdf4" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#f9a8d4"/>
+      <stop offset="50%"  stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background circle -->
+  <rect width="512" height="512" rx="110" ry="110" fill="url(#bg)"/>
+
+  <!-- Decorative ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+  <!-- Sparkles -->
+  <circle cx="90"  cy="90"  r="8"  fill="#fbbf24" opacity="0.7"/>
+  <circle cx="422" cy="80"  r="6"  fill="#f9a8d4" opacity="0.7"/>
+  <circle cx="80"  cy="422" r="7"  fill="#6ee7b7" opacity="0.7"/>
+  <circle cx="430" cy="430" r="9"  fill="#c4b5fd" opacity="0.7"/>
+  <circle cx="256" cy="55"  r="5"  fill="#fbbf24" opacity="0.6"/>
+
+  <!-- Main document (back) -->
+  <rect x="160" y="150" width="180" height="230" rx="18" fill="url(#doc2)" filter="url(#shadow)" opacity="0.7" transform="rotate(-8, 250, 265)"/>
+
+  <!-- Main document (front) -->
+  <rect x="172" y="130" width="180" height="230" rx="18" fill="url(#doc1)" filter="url(#shadow)"/>
+
+  <!-- Document lines -->
+  <rect x="200" y="178" width="120" height="8"  rx="4" fill="#6a11cb" opacity="0.8"/>
+  <rect x="200" y="200" width="95"  height="6"  rx="3" fill="#2575fc" opacity="0.5"/>
+  <rect x="200" y="220" width="110" height="5"  rx="3" fill="#2575fc" opacity="0.35"/>
+  <rect x="200" y="237" width="80"  height="5"  rx="3" fill="#10b981" opacity="0.45"/>
+
+  <!-- Divider -->
+  <rect x="195" y="258" width="130" height="2" rx="1" fill="url(#accent)" opacity="0.7"/>
+
+  <!-- Section 2 lines -->
+  <rect x="200" y="272" width="55"  height="5"  rx="3" fill="#e91e8c" opacity="0.5"/>
+  <rect x="200" y="287" width="110" height="5"  rx="3" fill="#2575fc" opacity="0.3"/>
+  <rect x="200" y="302" width="90"  height="5"  rx="3" fill="#10b981" opacity="0.35"/>
+  <rect x="200" y="317" width="70"  height="5"  rx="3" fill="#f59e0b" opacity="0.4"/>
+
+  <!-- Photo placeholder circle on doc -->
+  <circle cx="315" cy="185" r="28" fill="linear-gradient(135deg,#c4b5fd,#818cf8)" opacity="0"/>
+  <circle cx="310" cy="180" r="26" fill="#e8f4ff" opacity="0.9"/>
+  <circle cx="310" cy="175" r="11" fill="#6a11cb" opacity="0.3"/>
+  <ellipse cx="310" cy="196" rx="16" ry="10" fill="#6a11cb" opacity="0.15"/>
+
+  <!-- QR badge at bottom right of doc -->
+  <rect x="278" y="308" width="40" height="40" rx="6" fill="white" opacity="0.9"/>
+  <rect x="282" y="312" width="10" height="10" rx="2" fill="#1a1a2e" opacity="0.8"/>
+  <rect x="296" y="312" width="10" height="10" rx="2" fill="#1a1a2e" opacity="0.8"/>
+  <rect x="282" y="326" width="10" height="10" rx="2" fill="#1a1a2e" opacity="0.8"/>
+  <rect x="296" y="326" width="4"  height="4"  rx="1" fill="#1a1a2e" opacity="0.8"/>
+  <rect x="304" y="326" width="4"  height="4"  rx="1" fill="#1a1a2e" opacity="0.8"/>
+  <rect x="296" y="333" width="10" height="5"  rx="1" fill="#1a1a2e" opacity="0.8"/>
+
+  <!-- Gemini AI star badge -->
+  <circle cx="380" cy="160" r="38" fill="rgba(0,0,0,0.25)" opacity="0.7"/>
+  <circle cx="380" cy="160" r="34" fill="url(#accent)" opacity="0.9"/>
+  <text x="380" y="168" text-anchor="middle" font-size="30" fill="white" font-family="Arial">✨</text>
+
+  <!-- Bottom text area -->
+  <rect x="80" y="390" width="352" height="60" rx="16" fill="rgba(255,255,255,0.1)"/>
+  <text x="256" y="415" text-anchor="middle" font-size="24" font-weight="800" fill="white" font-family="Poppins, Arial, sans-serif" letter-spacing="1">Smart</text>
+  <text x="256" y="440" text-anchor="middle" font-size="16" font-weight="600" fill="rgba(255,255,255,0.75)" font-family="Poppins, Arial, sans-serif" letter-spacing="2">BIODATA BUILDER</text>
+</svg>

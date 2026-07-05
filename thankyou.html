@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6a11cb">
+    <title>Interview Thank You Email</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="has-bottom-nav">
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <button class="theme-toggle-btn" style="margin-left:18px;" onclick="toggleThemeMode()">
+                <span id="themeToggleIcon">☀️</span>
+            </button>
+            <div class="user-icon-wrapper" id="userIconWrapper" style="display:none; margin-left:18px;">
+                <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()">
+                    <img id="navAvatarImg" src="default_avatar.png" alt="Profile">
+                </div>
+            </div>
+            <a href="login.html" id="loginNavLink">Login</a>
+        </nav>
+    </header>
+
+    <main class="creation-page">
+        <div class="editor-layout">
+            <!-- LEFT: FORM -->
+            <div class="form-container">
+                <h1
+                    style="margin-bottom:20px; font-weight:800; background:linear-gradient(90deg,#6a11cb,#2575fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                    🤝 Thank You Email</h1>
+
+                <div class="input-group">
+                    <label>Interviewer's Name</label>
+                    <input type="text" id="inInterviewer" placeholder="e.g. Mr. Smith" oninput="updatePreview()">
+                </div>
+
+                <div class="input-group">
+                    <label>Company Name</label>
+                    <input type="text" id="inCompany" placeholder="e.g. Google" oninput="updatePreview()">
+                </div>
+
+                <div class="input-group">
+                    <label>Role Applied For</label>
+                    <input type="text" id="inRole" placeholder="e.g. Data Analyst" oninput="updatePreview()">
+                </div>
+
+                <div class="input-group">
+                    <label>Key Topic Discussed (Make it memorable)</label>
+                    <input type="text" id="inTopic" placeholder="e.g. optimizing the machine learning pipeline"
+                        oninput="updatePreview()">
+                </div>
+
+                <div class="input-group">
+                    <label>Your Name</label>
+                    <input type="text" id="inName" placeholder="e.g. John Doe" oninput="updatePreview()">
+                </div>
+
+                <button class="pay-btn" style="margin-top:20px; background:linear-gradient(135deg, #11cb6a, #0fa356);"
+                    onclick="copyEmail()">📋 Copy Email</button>
+            </div>
+
+            <!-- RIGHT: PREVIEW -->
+            <div class="preview-container">
+                <div class="a4-preview-wrapper" style="transform: scale(0.85); transform-origin: top center;">
+                    <div class="a4-page"
+                        style="padding: 30px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 15px; line-height: 1.6; color: #333; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; width: 100%; height: auto; min-height: 400px; text-align: left;">
+
+                        <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #ddd;">
+                            <strong>Subject:</strong> Thank you for your time – <span id="outRoleSub">[Role]</span>
+                            Interview
+                        </div>
+
+                        <div id="emailContent">
+                            Dear <span id="outInterviewer">[Interviewer Name]</span>,<br><br>
+                            Thank you for taking the time to speak with me today about the <span
+                                id="outRole">[Role]</span> position at <span id="outCompany">[Company
+                                Name]</span>.<br><br>
+                            It was a pleasure learning more about the team and the exciting projects you are working on.
+                            I particularly enjoyed our conversation about <span id="outTopic">[Key Topic
+                                Discussed]</span>, which made me even more enthusiastic about the opportunity to join
+                            your team.<br><br>
+                            I am confident that my skills and background would make me a valuable addition to <span
+                                id="outCompany2">[Company Name]</span>.<br><br>
+                            Please let me know if there is any additional information I can provide to support my
+                            application.<br><br>
+                            I look forward to hearing from you about the next steps.<br><br>
+                            Best regards,<br>
+                            <span id="outName">[Your Name]</span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script>
+        function updatePreview() {
+            const interviewer = document.getElementById('inInterviewer').value || '[Interviewer Name]';
+            const company = document.getElementById('inCompany').value || '[Company Name]';
+            const role = document.getElementById('inRole').value || '[Role]';
+            const topic = document.getElementById('inTopic').value || '[Key Topic Discussed]';
+            const name = document.getElementById('inName').value || '[Your Name]';
+
+            document.getElementById('outInterviewer').textContent = interviewer;
+            document.getElementById('outCompany').textContent = company;
+            document.getElementById('outCompany2').textContent = company;
+            document.getElementById('outRole').textContent = role;
+            document.getElementById('outRoleSub').textContent = role;
+            document.getElementById('outTopic').textContent = topic;
+            document.getElementById('outName').textContent = name;
+        }
+
+        function copyEmail() {
+            if (!window.checkUsageLimit()) return;
+            let subj = document.getElementById('outRoleSub').parentElement.innerText.replace('Subject: ', '').trim();
+            let body = document.getElementById('emailContent').innerText;
+            navigator.clipboard.writeText("Subject: " + subj + "\n\n" + body).then(() => {
+                window.incrementUsage();
+                showToast("✅ Email copied to clipboard!");
+            }).catch(err => {
+                showToast("Failed to copy text.", "error");
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', updatePreview);
+    </script>
+</body>
+
+</html>

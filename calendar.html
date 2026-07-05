@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Calendar Generator - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #previewSection {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px;
+            background: rgba(255,255,255,0.12); border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25); animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn { background: white; color: #6a11cb; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 { background: linear-gradient(135deg,#11cb6a,#0fad5c); color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+    <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+        <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+        <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+        <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+    </div>
+</div>
+
+<div class="form-container" id="calendarForm">
+    <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+    
+    <h1>📅 Calendar Generator</h1>
+
+    <h2>Calendar Details</h2>
+    <input type="text" id="calendarTitle" placeholder="Custom Title (e.g., My Awesome Year) *" required>
+    <select id="calendarMonth">
+        <option value="1">January</option><option value="2">February</option>
+        <option value="3">March</option><option value="4">April</option>
+        <option value="5">May</option><option value="6">June</option>
+        <option value="7">July</option><option value="8">August</option>
+        <option value="9">September</option><option value="10">October</option>
+        <option value="11">November</option><option value="12">December</option>
+    </select>
+    <input type="number" id="calendarYear" placeholder="Year (e.g., 2026)" value="2026" required>
+    
+    <h2>Header Image</h2>
+    <div class="photo-upload-container">
+        <label for="photo" class="photo-upload-label">
+            <div class="upload-icon">📷</div>
+            <div>Upload Header Photo</div>
+            <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Landscape ratio looks best</div>
+        </label>
+        <input type="file" id="photo" accept="image/*" style="display: none;">
+        <img id="preview" alt="Preview">
+    </div>
+
+    <h2>Event Highlights</h2>
+    <textarea id="eventsList" placeholder="Format: Date | Event Description (One per line)&#10;e.g., 14 | Team Building Event&#10;25 | Company Holiday" style="height: 120px;"></textarea>
+
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateCalendar()">💾 Save Calendar</button>
+        <button type="button" onclick="openPDF('calendar',false)">📥 Download PDF</button>
+    </div>
+
+    <div id="previewSection">
+        <p>✅ Calendar saved! Preview your designed PDF:</p>
+        <button class="preview-btn" onclick="openPDF('calendar',true)">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('calendar',false)">📊 Download PDF</button>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+async function getPhotoBase64() {
+    const previewImg = document.getElementById("preview");
+    if (previewImg && previewImg.src && !previewImg.src.endsWith('default_avatar.png') && previewImg.src.startsWith('data:image')) {
+        return previewImg.src;
+    }
+    return "";
+}
+
+window.collectCalendarData = async function() {
+    const photoData = await getPhotoBase64();
+    return {
+        type: 'calendar',
+        calendarTitle: document.getElementById('calendarTitle')?.value || '',
+        calendarMonth: document.getElementById('calendarMonth')?.value || '1',
+        calendarYear: document.getElementById('calendarYear')?.value || new Date().getFullYear().toString(),
+        photo: photoData,
+        eventsList: document.getElementById('eventsList')?.value || '',
+        theme: 'calendar-standard',
+        border: 'none'
+    };
+};
+
+window.generateCalendar = async function() {
+    if (!window.ensureAuth()) return;
+    const data = await window.collectCalendarData();
+    if (!data.calendarTitle) {
+        showToast('⚠️ Please enter a Calendar Title!', 'error');
+        return;
+    }
+    if (!window.increaseCount()) return;
+    
+    localStorage.setItem('savedCalendar', JSON.stringify(data));
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.saveLocalHistory('calendar', data);
+    
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('calendar', data);
+    }
+    
+    showToast('✅ Calendar saved!');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'calendar') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = await window.collectCalendarData();
+    if (!data.calendarTitle) { showToast('⚠️ Please enter a Calendar Title!', 'error'); return; }
+    
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+
+const d = new Date();
+document.getElementById('calendarMonth').value = (d.getMonth() + 1).toString();
+document.getElementById('calendarYear').value = d.getFullYear();
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Biodata Builder - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---- THEME SELECTOR ---- */
+        .theme-selector-label {
+            font-size: 18px; font-weight: 700; color: white;
+            margin: 24px 0 14px; display: flex; align-items: center; gap: 10px;
+        }
+        .theme-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px; margin-bottom: 24px;
+        }
+        .theme-card {
+            background: rgba(255,255,255,0.12);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 14px; padding: 12px;
+            cursor: pointer; transition: all 0.25s;
+            position: relative; overflow: hidden;
+        }
+        .theme-card:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .theme-card.active {
+            border-color: #FFD700;
+            background: rgba(255,215,0,0.15);
+            box-shadow: 0 0 0 3px rgba(255,215,0,0.3);
+        }
+        .theme-card.active::after {
+            content: '✓';
+            position: absolute; top: 7px; right: 9px;
+            width: 20px; height: 20px;
+            background: #FFD700; color: #222;
+            border-radius: 50%; font-size: 11px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            line-height: 20px; text-align: center;
+        }
+        .theme-preview {
+            height: 66px; border-radius: 7px;
+            margin-bottom: 8px; overflow: hidden;
+        }
+
+        /* Classic White preview */
+        .tp-classic {
+            background: #ffffff;
+            border: 2px solid #c8813a;
+            display: flex; flex-direction: column; align-items: center; padding: 4px;
+        }
+        .tp-classic-line { height: 4px; width: 70%; background: #c8813a; border-radius: 2px; margin: 2px 0; }
+        .tp-classic-dot  { font-size: 14px; color: #c8813a; }
+
+        /* Royal Dark preview */
+        .tp-royal {
+            background: linear-gradient(135deg, #2a0a18, #1a0410);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 6px; gap: 4px;
+        }
+        .tp-royal-om   { color: #d4af37; font-size: 18px; }
+        .tp-royal-line { height: 1px; width: 80%; background: #d4af37; }
+
+        /* Golden Elegant preview */
+        .tp-golden {
+            background: #fdf8f0;
+            border: 2px solid #b8860b;
+            position: relative; padding: 4px;
+        }
+        .tp-golden::before {
+            content: '';
+            position: absolute; inset: 4px;
+            border: 1px solid #daa520;
+        }
+        .tp-golden-title {
+            color: #b8860b; font-size: 12px; font-weight: 700;
+            text-align: center; margin-top: 12px; letter-spacing: 2px;
+        }
+
+        .theme-card-name {
+            font-size: 12px; font-weight: 700; color: white; margin-bottom: 2px;
+        }
+        .theme-card-desc { font-size: 10px; color: rgba(255,255,255,0.65); }
+
+        /* ---- PREVIEW SECTION ---- */
+        #previewSection {
+            display: none;
+            align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap;
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p {
+            color: white; font-size: 14px; font-weight: 500;
+            margin: 0; flex: 1; min-width: 180px;
+        }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px;
+            font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn {
+            background: white; color: #6a11cb;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .preview-btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 {
+            background: linear-gradient(135deg,#11cb6a,#0fad5c);
+            color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<!-- ================= PREMIUM BAND ================= -->
+<div id="premiumBand" class="premium-band" style="display:none;">
+    <div class="band-content">
+        <span>★</span>
+        <span id="premiumBandText">Premium access</span>
+    </div>
+    <a id="premiumBandBtn" href="payment.html" class="premium-btn">Upgrade</a>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#" data-protected="true" data-page="company.html">Resume</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+
+        <!-- ======= USER PROFILE ICON ======= -->
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn"
+                 onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-avatar-ring"
+                         onclick="document.getElementById('upc-photo-input').click()"
+                         title="Click to change photo">
+                        <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                        <div class="upc-cam-overlay">📷</div>
+                    </div>
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email"    id="upcEmail">—</div>
+                    <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+                </div>
+                <input type="file" id="upc-photo-input" accept="image/*"
+                       onchange="handlePhotoChange(this)">
+                <ul class="upc-contact-list">
+                    <li>
+                        <div class="upc-contact-icon">📧</div>
+                        <div class="upc-contact-text">
+                            <span class="label">Email</span>
+                            <span class="value" id="upcContactEmail">—</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="upc-contact-icon">📱</div>
+                        <div class="upc-contact-text">
+                            <span class="label">Phone</span>
+                            <span class="value" id="upcContactPhone">Not added</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="upc-contact-icon">📅</div>
+                        <div class="upc-contact-text">
+                            <span class="label">Member Since</span>
+                            <span class="value" id="upcMemberSince">—</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="upc-contact-icon">🌐</div>
+                        <div class="upc-contact-text">
+                            <span class="label">User ID</span>
+                            <span class="value" id="upcUserId">—</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="upc-divider"></div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Show login link only when not logged in -->
+        <a href="login.html" id="loginNavLink">Login</a>
+
+        <!-- ======= HAMBURGER (MOBILE ONLY) ======= -->
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+
+    </nav>
+</header>
+
+<!-- ============= MOBILE NAV OVERLAY ============= -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+    <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+        <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+        <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+        <a href="#" onclick="closeMobileNav(); return openProtectedPage('company.html')"><span class="nav-icon">📄</span> Resume</a>
+        <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+        <div class="nav-divider"></div>
+        <button class="install-app-btn" onclick="closeMobileNav(); installAppDirectly()"><span class="nav-icon">📲</span> Install App</button>
+        <button onclick="closeMobileNav(); showShareModal()"><span class="nav-icon">🔗</span> Share App</button>
+    </div>
+</div>
+
+<!-- ================= MARRIAGE BIODATA FORM ================= -->
+<div class="form-container" id="marriageForm">
+
+    <p id="authNotice" class="auth-notice">
+        ⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to create or save your biodata.
+    </p>
+
+    <h1>💍 Biodata Builder</h1>
+
+    <!-- Basic Details -->
+    <h2>Basic Details</h2>
+    <input type="text" id="name"       placeholder="Full Name *" required>
+    <select id="gender" required>
+        <option value="">Select Gender *</option>
+        <option value="Male">Boy</option>
+        <option value="Female">Girl</option>
+    </select>
+    <input type="date" id="dob"        placeholder="Date of Birth">
+    <input type="text" id="occupation" placeholder="Occupation *" required>
+    <input type="text" id="salary"     placeholder="Monthly Income (e.g. ₹30,000) *">
+
+    <!-- Family Details -->
+    <h2>Family Details</h2>
+    <input type="text" id="father"     placeholder="Father's Name *" required>
+    <input type="text" id="mother"     placeholder="Mother's Name *" required>
+    <textarea          id="familyDesc" placeholder="About Family (e.g. Upper middle class family, 2 siblings...)"></textarea>
+
+    <!-- Contact Details -->
+    <h2>Contact Details</h2>
+    <input type="tel" id="mobile"  placeholder="Mobile Number *" required>
+    <textarea         id="address" placeholder="Address / City / State"></textarea>
+
+    <!-- Photo Upload -->
+    <h2>Photo Upload</h2>
+    <input type="file" id="photo" accept="image/*">
+    <img id="preview" width="110" height="110" style="display:none; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.5); margin:10px auto;">
+
+    <!-- ===== THEME SELECTOR ===== -->
+    <div class="theme-selector-label">🎨 Select Biodata Theme</div>
+    <div class="theme-grid">
+
+        <!-- Theme 1: Classic White -->
+        <div class="theme-card active" data-theme="biodata-classic" onclick="selectTheme(this,'biodata-classic')">
+            <div class="theme-preview tp-classic">
+                <div class="tp-classic-dot">🙏</div>
+                <div class="tp-classic-line"></div>
+                <div class="tp-classic-line" style="width:50%;"></div>
+            </div>
+            <div class="theme-card-name">Classic White</div>
+            <div class="theme-card-desc">White + orange borders</div>
+        </div>
+
+        <!-- Theme 2: Royal Dark -->
+        <div class="theme-card" data-theme="biodata-royal" onclick="selectTheme(this,'biodata-royal')">
+            <div class="theme-preview tp-royal">
+                <div class="tp-royal-om">🕉</div>
+                <div class="tp-royal-line"></div>
+                <div style="font-size:8px;color:#d4af37;font-weight:600;">ॐ गणेशाय नमः</div>
+            </div>
+            <div class="theme-card-name">Royal Dark</div>
+            <div class="theme-card-desc">Maroon + gold Ganesh</div>
+        </div>
+
+        <!-- Theme 3: Golden Elegant -->
+        <div class="theme-card" data-theme="biodata-golden" onclick="selectTheme(this,'biodata-golden')">
+            <div class="theme-preview tp-golden">
+                <div class="tp-golden-title">Biodata</div>
+            </div>
+            <div class="theme-card-name">Golden Elegant</div>
+            <div class="theme-card-desc">Cream + gold frame</div>
+        </div>
+
+    </div>
+
+    <!-- ===== AI THEME SEARCH ===== -->
+    <div class="ai-theme-search-panel" id="aiThemeSection">
+        <div class="ai-theme-label">🤖 AI Theme Search <span style="font-size:11px; background: linear-gradient(135deg,#6a11cb,#2575fc); padding:2px 8px; border-radius:20px; font-weight:600;">Powered by Gemini</span></div>
+        <div class="ai-theme-sublabel">Describe your ideal biodata style and AI will create a matching theme for you</div>
+        <div class="ai-theme-input-row">
+            <input type="text" id="aiThemePrompt" placeholder="e.g. royal gold wedding, elegant pink, traditional maroon, soft minimal..." autocomplete="off">
+            <button type="button" class="ai-theme-search-btn" id="aiThemeSearchBtn">
+                <span>✨</span> Search Theme
+            </button>
+        </div>
+        <div class="ai-theme-status" id="aiThemeStatus">Type a theme description and press Search — works instantly, even without an API key!</div>
+    </div>
+
+    <!-- ===== ACTION BUTTONS ===== -->
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateMarriage()">💾 Save Biodata</button>
+        <button type="button" onclick="openPDF('marriage',false)">📥 Download PDF</button>
+    </div>
+
+    <!-- ===== PREVIEW SECTION (revealed after save) ===== -->
+    <div id="previewSection">
+        <p>✅ Biodata saved! Preview your designed PDF:</p>
+        <button class="preview-btn"    onclick="previewPDF('marriage')">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('marriage',false)">📊 Download PDF</button>
+    </div>
+
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<!-- ============= BOTTOM NAV BAR ============= -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+        <a href="index.html" class="bottom-nav-item">
+            <div class="bnav-icon">🏠</div>
+            <span class="bnav-label">Home</span>
+        </a>
+        <a href="#" class="bottom-nav-item" onclick="return openProtectedPage('company.html')">
+            <div class="bnav-icon">📄</div>
+            <span class="bnav-label">Resume</span>
+        </a>
+        <a href="marriage.html" class="bottom-nav-item active">
+            <div class="bnav-icon">💍</div>
+            <span class="bnav-label">Biodata</span>
+        </a>
+        <a href="dashboard.html" class="bottom-nav-item">
+            <div class="bnav-icon">📊</div>
+            <span class="bnav-label">Dashboard</span>
+        </a>
+        <button class="bottom-nav-item" onclick="showShareModal()">
+            <div class="bnav-icon">🔗</div>
+            <span class="bnav-label">Share</span>
+        </button>
+    </div>
+</nav>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+  }
+</script>
+
+</body>
+</html>

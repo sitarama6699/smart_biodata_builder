@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Project Proposal - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #previewSection {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            animation: sbbFadeUp 0.5s ease;
+        }
+
+        #previewSection p {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 0;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .preview-btn,
+        .download-btn-2 {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .preview-btn {
+            background: white;
+            color: #6a11cb;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .download-btn-2 {
+            background: linear-gradient(135deg, #11cb6a, #0fad5c);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .download-btn-2:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="has-bottom-nav">
+
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="payment.html">Premium</a>
+            <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+                <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()"
+                    title="Your Profile">
+                    <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                </div>
+                <div class="user-profile-card" id="userProfileCard">
+                    <div class="upc-header">
+                        <div class="upc-username" id="upcUsername">User</div>
+                        <div class="upc-email" id="upcEmail">—</div>
+                    </div>
+                    <div class="upc-actions">
+                        <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                        <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+            <a href="login.html" id="loginNavLink">Login</a>
+            <button class="hamburger-btn" id="hamburgerBtn"
+                onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+        </nav>
+    </header>
+
+    <div class="form-container" id="proposalForm">
+        <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html"
+                style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+
+        <h1>🚀 Project Proposal</h1>
+
+        <h2>Overview</h2>
+        <input type="text" id="projectTitle" placeholder="Project Title *" required>
+        <input type="text" id="clientName" placeholder="Client / Company Name *" required>
+        <input type="date" id="proposalDate" required>
+
+        <h2>Executive Summary</h2>
+        <textarea id="executiveSummary" placeholder="Brief overview of the project and its goals..."
+            style="height: 120px;" required></textarea>
+
+        <h2>Scope of Work</h2>
+        <textarea id="scopeOfWork" placeholder="Detailed description of deliverables and tasks..."
+            style="height: 150px;"></textarea>
+
+        <h2>Timeline & Milestones</h2>
+        <textarea id="timeline" placeholder="Project phases, deadlines, and milestones..."
+            style="height: 120px;"></textarea>
+
+        <h2>Budget & Pricing</h2>
+        <textarea id="budget" placeholder="Cost breakdown, payment terms..." style="height: 100px;"></textarea>
+
+        <h2>Prepared By</h2>
+        <input type="text" id="preparedBy" placeholder="Your Name / Agency Name *" required>
+        <input type="text" id="contactInfo" placeholder="Contact Information (Email/Phone)">
+
+        <br>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" onclick="generateProposal()">💾 Save Proposal</button>
+            <button type="button" onclick="openPDF('proposal',false)">📥 Download PDF</button>
+        </div>
+
+        <div id="previewSection">
+            <p>✅ Proposal saved! Preview your designed PDF:</p>
+            <button class="preview-btn" onclick="openPDF('proposal',true)">👁 Live Preview</button>
+            <button class="download-btn-2" onclick="openPDF('proposal',false)">📊 Download PDF</button>
+        </div>
+    </div>
+
+    <footer>© 2026 Smart Biodata Builder</footer>
+
+    <script src="script.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script>
+        window.collectProposalData = function () {
+            return {
+                type: 'proposal',
+                projectTitle: document.getElementById('projectTitle')?.value || '',
+                clientName: document.getElementById('clientName')?.value || '',
+                proposalDate: document.getElementById('proposalDate')?.value || '',
+                executiveSummary: document.getElementById('executiveSummary')?.value || '',
+                scopeOfWork: document.getElementById('scopeOfWork')?.value || '',
+                timeline: document.getElementById('timeline')?.value || '',
+                budget: document.getElementById('budget')?.value || '',
+                preparedBy: document.getElementById('preparedBy')?.value || '',
+                contactInfo: document.getElementById('contactInfo')?.value || '',
+                theme: 'proposal-standard',
+                border: 'none'
+            };
+        };
+
+        window.generateProposal = async function () {
+            if (!window.ensureAuth()) return;
+            const data = window.collectProposalData();
+            if (!data.projectTitle || !data.clientName) {
+                showToast('⚠️ Please enter Project Title and Client Name!', 'error');
+                return;
+            }
+            if (!window.increaseCount()) return;
+
+            localStorage.setItem('savedProposal', JSON.stringify(data));
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.saveLocalHistory('proposal', data);
+
+            if (typeof window.incrementDocCount === 'function') {
+                window.incrementDocCount('proposal', data);
+            }
+
+            showToast('✅ Project Proposal saved!');
+            const ps = document.getElementById('previewSection');
+            if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+        };
+
+        const _origOpenPDF = window.openPDF;
+        window.openPDF = async function (type, isPreview = false) {
+            if (type !== 'proposal') return _origOpenPDF?.(type, isPreview);
+            if (!window.ensureAuth()) return;
+            const data = window.collectProposalData();
+            if (!data.projectTitle) { showToast('⚠️ Please enter Project Title!', 'error'); return; }
+
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+        };
+
+        document.getElementById('proposalDate').valueAsDate = new Date();
+    </script>
+</body>
+
+</html>

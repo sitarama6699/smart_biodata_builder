@@ -1,0 +1,19 @@
+{
+  "name": "Smart Biodata Builder",
+  "short_name": "SBB",
+  "description": "Create resumes, biodata, and download PDFs on the go.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#11cb6a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

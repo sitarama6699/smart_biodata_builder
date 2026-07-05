@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Flyer Generator - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #previewSection {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px;
+            background: rgba(255,255,255,0.12); border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25); animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn { background: white; color: #6a11cb; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 { background: linear-gradient(135deg,#11cb6a,#0fad5c); color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+    <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+        <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+        <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+        <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+    </div>
+</div>
+
+<div class="form-container" id="flyerForm">
+    <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+    
+    <h1>📢 Flyer Generator</h1>
+
+    <h2>Flyer Content</h2>
+    <input type="text" id="headline" placeholder="Main Headline (e.g., Grand Opening!) *" required>
+    <input type="text" id="subheadline" placeholder="Subheadline (e.g., Join us for a fun-filled day)">
+    
+    <h2>Featured Image</h2>
+    <div class="photo-upload-container">
+        <label for="photo" class="photo-upload-label">
+            <div class="upload-icon">📷</div>
+            <div>Upload Flyer Image</div>
+            <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">High resolution recommended</div>
+        </label>
+        <input type="file" id="photo" accept="image/*" style="display: none;">
+        <img id="preview" alt="Preview">
+    </div>
+
+    <h2>Event / Offer Details</h2>
+    <input type="text" id="eventDate" placeholder="Date & Time (e.g., Saturday, Oct 24th at 5 PM)">
+    <input type="text" id="eventLocation" placeholder="Location">
+    <textarea id="flyerDetails" placeholder="Write the main details of the event or promotion here..." style="height: 120px;"></textarea>
+
+    <h2>Call to Action</h2>
+    <input type="text" id="ctaText" placeholder="Call to Action (e.g., RSVP Now at www.example.com)">
+    <input type="text" id="contactInfo" placeholder="Contact Info (e.g., Phone number or email)">
+
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateFlyer()">💾 Save Flyer</button>
+        <button type="button" onclick="openPDF('flyer',false)">📥 Download PDF</button>
+    </div>
+
+    <div id="previewSection">
+        <p>✅ Flyer saved! Preview your designed PDF:</p>
+        <button class="preview-btn" onclick="openPDF('flyer',true)">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('flyer',false)">📊 Download PDF</button>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+async function getPhotoBase64() {
+    const previewImg = document.getElementById("preview");
+    if (previewImg && previewImg.src && !previewImg.src.endsWith('default_avatar.png') && previewImg.src.startsWith('data:image')) {
+        return previewImg.src;
+    }
+    return "";
+}
+
+window.collectFlyerData = async function() {
+    const photoData = await getPhotoBase64();
+    return {
+        type: 'flyer',
+        headline: document.getElementById('headline')?.value || '',
+        subheadline: document.getElementById('subheadline')?.value || '',
+        photo: photoData,
+        eventDate: document.getElementById('eventDate')?.value || '',
+        eventLocation: document.getElementById('eventLocation')?.value || '',
+        flyerDetails: document.getElementById('flyerDetails')?.value || '',
+        ctaText: document.getElementById('ctaText')?.value || '',
+        contactInfo: document.getElementById('contactInfo')?.value || '',
+        theme: 'flyer-standard',
+        border: 'none'
+    };
+};
+
+window.generateFlyer = async function() {
+    if (!window.ensureAuth()) return;
+    const data = await window.collectFlyerData();
+    if (!data.headline) {
+        showToast('⚠️ Please enter a Headline!', 'error');
+        return;
+    }
+    if (!window.increaseCount()) return;
+    
+    localStorage.setItem('savedFlyer', JSON.stringify(data));
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.saveLocalHistory('flyer', data);
+    
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('flyer', data);
+    }
+    
+    showToast('✅ Flyer saved!');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'flyer') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = await window.collectFlyerData();
+    if (!data.headline) { showToast('⚠️ Please enter a Headline!', 'error'); return; }
+    
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+</script>
+</body>
+</html>

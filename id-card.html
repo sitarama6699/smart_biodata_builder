@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>ID Card Generator - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #previewSection {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px;
+            background: rgba(255,255,255,0.12); border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25); animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn { background: white; color: #11cb6a; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 { background: linear-gradient(135deg,#11cb6a,#0fad5c); color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="form-container" id="idCardForm">
+    <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+    
+    <h1>🪪 ID Card Generator</h1>
+    <p style="text-align:center; margin-bottom:20px; font-size:14px; opacity:0.8;">Design a printable employee or student ID card.</p>
+
+    <h2>Organization</h2>
+    <input type="text" id="orgName" placeholder="Organization / School Name *" required>
+
+    <h2>Photo</h2>
+    <div class="photo-upload-area" onclick="document.getElementById('photoUpload').click()">
+        <img id="photoPreview" src="" alt="Upload Photo" style="display:none; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;">
+        <span id="photoText">📷 Click to upload photo (Optional but recommended)</span>
+    </div>
+    <input type="file" id="photoUpload" accept="image/*" style="display:none;" onchange="previewIDPhoto(this)">
+    <input type="hidden" id="photoBase64" value="">
+
+    <h2>Cardholder Info</h2>
+    <input type="text" id="cardName" placeholder="Full Name *" required>
+    <input type="text" id="cardTitle" placeholder="Role / Title (e.g. Software Engineer, Student) *" required>
+    <div style="display:flex; gap:10px;">
+        <input type="text" id="idNumber" placeholder="ID Number (e.g. EMP-1234) *" style="flex:1" required>
+        <input type="text" id="bloodGroup" placeholder="Blood Group (e.g. O+)" style="flex:1">
+    </div>
+    <input type="text" id="contactInfo" placeholder="Emergency Contact (e.g. 555-0199)">
+
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateIDCard()">💾 Save ID Card</button>
+        <button type="button" onclick="openPDF('id-card',false)">📥 Download PDF</button>
+    </div>
+
+    <div id="previewSection">
+        <p>✅ ID Card saved! Preview your designed PDF:</p>
+        <button class="preview-btn" onclick="openPDF('id-card',true)">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('id-card',false)">📊 Download PDF</button>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+window.previewIDPhoto = function(input) {
+    const file = input.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('photoPreview').src = e.target.result;
+            document.getElementById('photoPreview').style.display = 'inline-block';
+            document.getElementById('photoText').style.display = 'none';
+            document.getElementById('photoBase64').value = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+};
+
+window.collectIDCardData = function() {
+    return {
+        type: 'id-card',
+        orgName: document.getElementById('orgName')?.value || '',
+        photo: document.getElementById('photoBase64')?.value || '',
+        cardName: document.getElementById('cardName')?.value || '',
+        cardTitle: document.getElementById('cardTitle')?.value || '',
+        idNumber: document.getElementById('idNumber')?.value || '',
+        bloodGroup: document.getElementById('bloodGroup')?.value || '',
+        contactInfo: document.getElementById('contactInfo')?.value || '',
+        theme: 'id-card-standard',
+        border: 'none',
+        cardSize: true // Flag to tell pdf.html to shrink canvas if possible
+    };
+};
+
+window.generateIDCard = async function() {
+    if (!window.ensureAuth()) return;
+    const data = window.collectIDCardData();
+    if (!data.orgName || !data.cardName || !data.idNumber) {
+        showToast('⚠️ Please fill in Organization, Name, and ID Number!', 'error');
+        return;
+    }
+    if (!window.increaseCount()) return;
+    
+    localStorage.setItem('savedIDCard', JSON.stringify(data));
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.saveLocalHistory('id-card', data);
+    
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('id-card', data);
+    }
+    
+    showToast('✅ ID Card saved!');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'id-card') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = window.collectIDCardData();
+    if (!data.cardName) { showToast('⚠️ Please enter Cardholder Name!', 'error'); return; }
+    
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+</script>
+</body>
+</html>

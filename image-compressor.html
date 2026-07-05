@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Image Compressor & Resizer - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .photo-tool-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+        .preview-container {
+            width: 100%;
+            max-width: 400px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .preview-container img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .controls {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .control-group label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #11cb6a;
+        }
+        .info-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="form-container">
+    <h1>🗜️ Image Compressor & Resizer</h1>
+    <p style="text-align:center; margin-bottom:20px; font-size:14px; opacity:0.8;">Reduce image file size or resize dimensions quickly and securely entirely in your browser.</p>
+
+    <div class="photo-tool-container">
+        <button class="btn" style="width:100%; max-width:400px;" onclick="document.getElementById('fileInput').click()">
+            Upload Image
+        </button>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+
+        <div class="preview-container" id="previewWrapper" style="display:none;">
+            <img id="imagePreview" src="">
+            <div class="info-text" id="originalInfo"></div>
+        </div>
+
+        <div class="controls" id="compressControls" style="display:none;">
+            <div class="control-group">
+                <label>Quality: <span id="qualityVal">80</span>%</label>
+                <input type="range" id="qualitySlider" min="1" max="100" value="80" oninput="updateQuality()">
+            </div>
+            <div class="control-group">
+                <label>Max Width/Height: <span id="sizeVal">1200</span>px</label>
+                <input type="range" id="sizeSlider" min="100" max="4000" step="50" value="1200" oninput="updateSize()">
+            </div>
+            
+            <div class="info-text" id="newInfo" style="color:#11cb6a; font-weight:600; margin-top:10px;"></div>
+
+            <button class="btn" onclick="downloadCompressedImage()" style="margin-top: 10px; background: linear-gradient(135deg, #11cb6a, #0fad5c); color:white; border:none; padding:12px; font-weight:700; border-radius:8px; cursor:pointer;">
+                ⬇️ Download Compressed Image
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+    const qualitySlider = document.getElementById('qualitySlider');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const qualityVal = document.getElementById('qualityVal');
+    const sizeVal = document.getElementById('sizeVal');
+    const originalInfo = document.getElementById('originalInfo');
+    const newInfo = document.getElementById('newInfo');
+    
+    let originalFile = null;
+    let img = new Image();
+    let currentDataUrl = '';
+
+    function formatBytes(bytes, decimals = 2) {
+        if (!+bytes) return '0 Bytes';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+    }
+
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        originalFile = file;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.onload = function() {
+                document.getElementById('previewWrapper').style.display = 'flex';
+                document.getElementById('compressControls').style.display = 'flex';
+                document.getElementById('imagePreview').src = e.target.result;
+                
+                originalInfo.innerHTML = `Original: <b>${formatBytes(originalFile.size)}</b> (${img.width}x${img.height})`;
+                
+                // Set default size limit to image's max size if smaller than 1200
+                const maxDim = Math.max(img.width, img.height);
+                if (maxDim < 1200) {
+                    sizeSlider.value = maxDim;
+                    sizeVal.innerText = maxDim;
+                }
+                
+                compressImage();
+            }
+            img.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+
+    function updateQuality() {
+        qualityVal.innerText = qualitySlider.value;
+        compressImage();
+    }
+    
+    function updateSize() {
+        sizeVal.innerText = sizeSlider.value;
+        compressImage();
+    }
+
+    function compressImage() {
+        if (!img.src) return;
+
+        const maxSize = parseInt(sizeSlider.value);
+        const quality = parseInt(qualitySlider.value) / 100;
+
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+            if (width > maxSize) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+            }
+        } else {
+            if (height > maxSize) {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+            }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // ALWAYS COMPRESS TO JPEG FOR REDUCED SIZE
+        currentDataUrl = canvas.toDataURL('image/jpeg', quality);
+        
+        // Estimate size
+        const head = 'data:image/jpeg;base64,';
+        const base64Len = currentDataUrl.length - head.length;
+        const estimatedBytes = Math.round(base64Len * (3 / 4));
+        
+        newInfo.innerHTML = `New Size Estimate: <b>${formatBytes(estimatedBytes)}</b> (${width}x${height})`;
+    }
+
+    function downloadCompressedImage() {
+        if (!currentDataUrl) return;
+        
+        const a = document.createElement('a');
+        a.href = currentDataUrl;
+        a.download = 'compressed-image.jpg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        
+        if (typeof showToast === 'function') {
+            showToast('✅ Compressed image downloaded!');
+        }
+    }
+</script>
+</body>
+</html>

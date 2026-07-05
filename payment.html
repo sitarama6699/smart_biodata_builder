@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Upgrade - Smart Biodata Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.04)
+            }
+        }
+
+        /* Premium card override */
+        .premium-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 36px 30px;
+            text-align: center;
+            max-width: 520px;
+            margin: 0 auto;
+            animation: fadeUp 0.5s ease;
+        }
+
+        .premium-price {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 8px 0;
+        }
+
+        .premium-desc {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 0 0 28px;
+            padding: 0;
+            text-align: left;
+            display: inline-block;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-list li::before {
+            content: '✅';
+            font-size: 16px;
+        }
+
+        .pay-btn {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #1a1a1a;
+            border: none;
+            padding: 16px 44px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Poppins', sans-serif;
+            animation: pulse 2s infinite;
+            box-shadow: 0 8px 30px rgba(255, 165, 0, 0.35);
+            width: 100%;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(255, 165, 0, 0.5);
+        }
+
+        /* Already Premium State */
+        #alreadyPremiumCard {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 40px 30px;
+            text-align: center;
+            max-width: 520px;
+            margin: 0 auto;
+            animation: fadeUp 0.5s ease;
+            border: 2px solid rgba(17, 203, 106, 0.4);
+        }
+
+        .premium-check {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+
+        .premium-active-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #11cb6a;
+            margin-bottom: 8px;
+        }
+
+        .premium-active-desc {
+            font-size: 15px;
+            opacity: 0.85;
+            margin-bottom: 6px;
+        }
+
+        .premium-expiry {
+            font-size: 13px;
+            opacity: 0.65;
+            margin-bottom: 24px;
+        }
+
+        .go-home-btn {
+            display: inline-block;
+            background: white;
+            color: #6a11cb;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .go-home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Guarantee badge */
+        .guarantee {
+            margin-top: 18px;
+            font-size: 12px;
+            opacity: 0.55;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= PREMIUM BAND ================= -->
+    <div id="premiumBand" class="premium-band" style="display:none;">
+        <div class="band-content">
+            <span>★</span>
+            <span id="premiumBandText">Premium access</span>
+        </div>
+        <a id="premiumBandBtn" href="payment.html" class="premium-btn">Manage</a>
+    </div>
+
+    <!-- ================= HEADER ================= -->
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#" data-protected="true" data-page="company.html">Resume</a>
+            <a href="#" data-protected="true" data-page="marriage.html">Biodata</a>
+            <a href="dashboard.html">Dashboard</a>
+
+            <!-- THEME TOGGLE -->
+            <button class="theme-toggle-btn" style="margin-left:18px;" onclick="toggleThemeMode()"
+                aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
+                <span id="themeToggleIcon">☀️</span>
+            </button>
+
+            <!-- ======= USER PROFILE ICON ======= -->
+            <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+                <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()"
+                    title="Your Profile">
+                    <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                </div>
+                <div class="user-profile-card" id="userProfileCard">
+                    <div class="upc-header">
+                        <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()"
+                            title="Click to change photo">
+                            <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                            <div class="upc-cam-overlay">📷</div>
+                        </div>
+                        <div class="upc-username" id="upcUsername">User</div>
+                        <div class="upc-email" id="upcEmail">—</div>
+                        <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+                    </div>
+                    <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+                    <ul class="upc-contact-list">
+                        <li>
+                            <div class="upc-contact-icon">📧</div>
+                            <div class="upc-contact-text">
+                                <span class="label">Email</span>
+                                <span class="value" id="upcContactEmail">—</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="upc-contact-icon">📱</div>
+                            <div class="upc-contact-text">
+                                <span class="label">Phone</span>
+                                <span class="value" id="upcContactPhone">Not added</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="upc-contact-icon">📅</div>
+                            <div class="upc-contact-text">
+                                <span class="label">Member Since</span>
+                                <span class="value" id="upcMemberSince">—</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="upc-contact-icon">🌐</div>
+                            <div class="upc-contact-text">
+                                <span class="label">User ID</span>
+                                <span class="value" id="upcUserId">—</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="upc-divider"></div>
+                    <div class="upc-actions">
+                        <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                        <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+                        <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show login link only when not logged in -->
+            <a href="login.html" id="loginNavLink">Login</a>
+
+        </nav>
+    </header>
+
+    <!-- ================= UPGRADE CARD ================= -->
+    <div class="form-container" id="upgradeCard">
+
+        <div class="premium-card">
+            <div style="font-size:42px; margin-bottom:6px;">⭐</div>
+            <h1 style="margin-bottom:4px;">Upgrade to Premium</h1>
+            <div class="premium-price" id="displayPrice">₹99<span
+                    style="font-size:18px;-webkit-text-fill-color:rgba(255,255,255,0.5);"> / month</span></div>
+            <div id="coinDiscountText" style="color: #11cb6a; font-weight: bold; margin-bottom: 8px; display: none;">
+            </div>
+
+            <div id="discountContainer"
+                style="display: none; background: rgba(17, 203, 106, 0.1); border: 1px solid #11cb6a; border-radius: 8px; padding: 10px; margin-bottom: 15px; text-align: left;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px;">
+                    <input type="checkbox" id="useCoinsCheck" onchange="toggleCoinDiscount()"
+                        style="width: 18px; height: 18px; accent-color: #11cb6a;">
+                    <span>Apply Game Zone Discount: Use <strong><span id="coinAmount">0</span> Chill Coins</strong> to
+                        save <strong>₹<span id="discountAmount">0</span></strong>!</span>
+                </label>
+            </div>
+            <div class="premium-desc">Unlock everything — unlimited resumes, biodata &amp; all themes</div>
+
+            <ul class="feature-list">
+                <li>Unlimited Resume Creation</li>
+                <li>Unlimited Biodata Creation</li>
+                <li>All 5 Premium Themes Unlocked</li>
+                <li>Priority PDF Download</li>
+                <li>Cloud Storage &amp; Backup</li>
+                <li>Premium Badge on Dashboard</li>
+            </ul>
+
+            <button class="pay-btn" id="payBtn" type="button" onclick="payNow()">
+                🔐 Pay Securely with Razorpay
+            </button>
+
+            <div class="guarantee">🔒 100% Secure Payment &nbsp;|&nbsp; Cancel Anytime</div>
+        </div>
+
+    </div>
+
+    <!-- ================= ALREADY PREMIUM CARD ================= -->
+    <div class="form-container" id="alreadyPremiumCard">
+        <div class="premium-check">🎉</div>
+        <div class="premium-active-title">You're Already Premium!</div>
+        <div class="premium-active-desc">Your premium account is active and ready to use.</div>
+        <div class="premium-expiry" id="expiryDisplay"></div>
+        <a href="index.html" class="go-home-btn">← Back to Home</a>
+        <br><br>
+        <a href="dashboard.html" class="go-home-btn" style="background:rgba(255,255,255,0.15);color:white;">View
+            Dashboard</a>
+    </div>
+
+    <footer>© 2026 Smart Biodata Builder</footer>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="firebase.js"></script>
+
+    <script>
+        /* ===== CHECK & DISPLAY PREMIUM STATE ===== */
+        function checkPremiumState() {
+            try {
+                const isPremium = localStorage.getItem("premium") === "true";
+                const expiry = localStorage.getItem("premiumExpiry");
+                if (isPremium) {
+                    document.getElementById("upgradeCard").style.display = "none";
+                    document.getElementById("alreadyPremiumCard").style.display = "block";
+                    if (expiry && expiry !== "undefined" && expiry !== "null") {
+                        const dateObj = new Date(expiry);
+                        if (!isNaN(dateObj.getTime())) {
+                            const date = dateObj.toLocaleDateString("en-IN", {
+                                day: "2-digit", month: "long", year: "numeric"
+                            });
+                            document.getElementById("expiryDisplay").textContent = `✅ Active until ${date}`;
+                        } else {
+                            document.getElementById("expiryDisplay").textContent = `✅ Premium Active`;
+                        }
+                    } else {
+                        document.getElementById("expiryDisplay").textContent = `✅ Premium Active`;
+                    }
+                } else {
+                document.getElementById("upgradeCard").style.display = "block";
+                document.getElementById("alreadyPremiumCard").style.display = "none";
+
+                // Calculate and apply coin discount
+                window.chillCoinsAvailable = typeof window.getChillCoins === 'function' ? window.getChillCoins() : 0;
+                window.possibleDiscount = Math.floor(window.chillCoinsAvailable / 10);
+                window.possibleDiscount = Math.min(window.possibleDiscount, 50); // Max discount ₹50
+                window.coinsToDeduct = window.possibleDiscount * 10;
+
+                window.finalCheckoutPrice = 99; // Default without discount
+                document.getElementById("displayPrice").innerHTML = `₹99<span style="font-size:18px;-webkit-text-fill-color:rgba(255,255,255,0.5);"> / month</span>`;
+                document.getElementById("coinDiscountText").style.display = "none";
+
+                const discContainer = document.getElementById("discountContainer");
+                const checkbox = document.getElementById("useCoinsCheck");
+                if (checkbox) checkbox.checked = false; // reset
+
+                if (window.possibleDiscount > 0) {
+                    discContainer.style.display = "block";
+                    document.getElementById("coinAmount").textContent = window.coinsToDeduct;
+                    document.getElementById("discountAmount").textContent = window.possibleDiscount;
+                } else {
+                    discContainer.style.display = "none";
+                }
+            }
+            } catch(e) {
+                console.error("Error in checkPremiumState:", e);
+            }
+        }
+
+        window.toggleCoinDiscount = function () {
+            const isChecked = document.getElementById("useCoinsCheck").checked;
+            if (isChecked) {
+                window.finalCheckoutPrice = 99 - window.possibleDiscount;
+                document.getElementById("displayPrice").innerHTML = `₹${window.finalCheckoutPrice}<span style="font-size:18px;-webkit-text-fill-color:rgba(255,255,255,0.5);"> / month</span>`;
+                document.getElementById("coinDiscountText").style.display = "block";
+                document.getElementById("coinDiscountText").textContent = `🎉 -₹${window.possibleDiscount} Discount Applied!`;
+            } else {
+                window.finalCheckoutPrice = 99;
+                document.getElementById("displayPrice").innerHTML = `₹99<span style="font-size:18px;-webkit-text-fill-color:rgba(255,255,255,0.5);"> / month</span>`;
+                document.getElementById("coinDiscountText").style.display = "none";
+            }
+        }
+        document.addEventListener("DOMContentLoaded", checkPremiumState);
+        window.addEventListener("premiumActivated", checkPremiumState);
+        window.addEventListener("authStateUpdated", checkPremiumState);
+        window.addEventListener("storage", checkPremiumState);
+
+        /* ===== ACTIVATE PREMIUM IN FIRESTORE ===== */
+        async function activatePremiumInFirestore() {
+            // Wait for Firebase module to be ready
+            let tries = 0;
+            while (!window.currentUser && tries < 30) {
+                await new Promise(r => setTimeout(r, 300));
+                tries++;
+            }
+            const user = window.currentUser;
+            if (!user) throw new Error("User not logged in");
+
+            const expiry = new Date();
+            expiry.setDate(expiry.getDate() + 30); // 30 days exactly
+
+            // Call the activatePremium function exposed by firebase.js
+            if (typeof window.activatePremium === "function") {
+                await window.activatePremium();
+                return expiry;
+            }
+
+            // Fallback: direct Firestore write using firebase module helpers
+            // This will be handled by firebase.js's activatePremium function
+            throw new Error("activatePremium not available yet");
+        }
+
+        /* ===== PAY NOW WITH RAZORPAY ===== */
+        window.payNow = async function () {
+            const btn = document.getElementById("payBtn");
+            if (btn) { btn.disabled = true; btn.textContent = "⏳ Processing…"; }
+
+            // Ensure user is logged in
+            let tries = 0;
+            while (!window.currentUser && tries < 20) {
+                await new Promise(r => setTimeout(r, 300));
+                tries++;
+            }
+            if (!window.currentUser) {
+                alert("⚠️ Please log in first to upgrade to Premium.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const finalPrice = window.finalCheckoutPrice || 99;
+            const options = {
+                key: "rzp_test_T8hxNmRLpwS243",
+                amount: finalPrice * 100, // Amount in paise
+                currency: "INR",
+                name: "Smart Biodata Builder",
+                description: "Premium Plan — 1 Month",
+                image: "icon.svg",
+                prefill: {
+                    name: window.currentUser.displayName || "",
+                    email: window.currentUser.email || "",
+                },
+                theme: { color: "#6a11cb" },
+                handler: async function (response) {
+                    // Deduct chill coins if discount was applied
+                    if (document.getElementById("useCoinsCheck") && document.getElementById("useCoinsCheck").checked) {
+                        // Ensure finalCheckoutPrice is defined, otherwise fallback to 0 coins used
+                        const finalPrice = window.finalCheckoutPrice || 99;
+                        const coinsUsed = (99 - finalPrice) * 10;
+                        if (coinsUsed > 0) {
+                            if (typeof window.addCoinTransaction === 'function') {
+                                window.addCoinTransaction(coinsUsed, "Premium Discount", "used");
+                            } else {
+                                const uid = window.currentUser ? window.currentUser.uid : 'anonymous';
+                                const currentCoins = Number(localStorage.getItem(`chillCoins_${uid}`) || localStorage.getItem('chillCoins') || 0);
+                                localStorage.setItem(`chillCoins_${uid}`, Math.max(0, currentCoins - coinsUsed));
+                            }
+                        }
+                    }
+
+                    // Log the payment transaction as success
+                    if (typeof window.logPaymentTransaction === 'function') {
+                        window.logPaymentTransaction(response.razorpay_payment_id || 'TXN_SUCCESS', 'Razorpay', window.finalCheckoutPrice || 99, 'Success');
+                    }
+
+                    // Payment successful — now activate premium
+                    try {
+                        if (btn) { btn.textContent = "⏳ Activating Premium…"; }
+
+                        const expiry = new Date();
+                        expiry.setDate(expiry.getDate() + 30); // 30 days exactly
+
+                        // Primary: use firebase.js activatePremium
+                        if (typeof window.activatePremium === "function") {
+                            await window.activatePremium();
+                        } else {
+                            // Fallback: set localStorage directly
+                            localStorage.setItem("premium", "true");
+                            localStorage.setItem("premiumExpiry", expiry.toISOString());
+                            localStorage.setItem("showRenewalOption", "false");
+                        }
+
+                        // Always update localStorage to ensure UI reflects change
+                        localStorage.setItem("premium", "true");
+                        if (!localStorage.getItem("premiumExpiry")) {
+                            localStorage.setItem("premiumExpiry", expiry.toISOString());
+                        }
+
+                        // Notify all listeners
+                        window.dispatchEvent(new Event("premiumActivated"));
+                        window.dispatchEvent(new Event("storage"));
+
+                        checkPremiumState();
+                        alert("🎉 Premium Activated Successfully! Enjoy unlimited access.");
+
+                    } catch (err) {
+                        console.error("Premium activation error:", err);
+                        // Even on Firestore error, set localStorage so user gets access
+                        const expiry = new Date();
+                        expiry.setDate(expiry.getDate() + 30); // 30 days exactly
+                        localStorage.setItem("premium", "true");
+                        localStorage.setItem("premiumExpiry", expiry.toISOString());
+                        window.dispatchEvent(new Event("premiumActivated"));
+                        checkPremiumState();
+                        alert("✅ Payment successful! Premium activated. (Sync will complete on next login.)");
+                    } finally {
+                        if (btn) { btn.disabled = false; btn.textContent = "🔐 Pay Securely with Razorpay"; }
+                    }
+                },
+                modal: {
+                    ondismiss: function () {
+                        if (btn) { btn.disabled = false; btn.textContent = "🔐 Pay Securely with Razorpay"; }
+                    }
+                }
+            };
+
+            try {
+                const rzp = new Razorpay(options);
+                rzp.on("payment.failed", function (response) {
+                    if (typeof window.logPaymentTransaction === 'function') {
+                        window.logPaymentTransaction(response.error?.metadata?.payment_id || 'TXN_FAILED', 'Razorpay', window.finalCheckoutPrice || 99, 'Failed');
+                    }
+                    console.error("Payment failed:", response.error);
+                    alert("❌ Payment failed: " + (response.error?.description || "Please try again."));
+                    if (btn) { btn.disabled = false; btn.textContent = "🔐 Pay Securely with Razorpay"; }
+                });
+                rzp.open();
+            } catch (e) {
+                console.error("Razorpay error:", e);
+                alert("⚠️ Payment gateway error. Please try again.");
+                if (btn) { btn.disabled = false; btn.textContent = "🔐 Pay Securely with Razorpay"; }
+            }
+        };
+    </script>
+
+</body>
+
+</html>

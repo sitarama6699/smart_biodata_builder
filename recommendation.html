@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Letter of Recommendation - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #previewSection {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            animation: sbbFadeUp 0.5s ease;
+        }
+
+        #previewSection p {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 0;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .preview-btn,
+        .download-btn-2 {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .preview-btn {
+            background: white;
+            color: #6a11cb;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .download-btn-2 {
+            background: linear-gradient(135deg, #11cb6a, #0fad5c);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .download-btn-2:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="has-bottom-nav">
+
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="payment.html">Premium</a>
+            <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+                <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()"
+                    title="Your Profile">
+                    <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+                </div>
+                <div class="user-profile-card" id="userProfileCard">
+                    <div class="upc-header">
+                        <div class="upc-username" id="upcUsername">User</div>
+                        <div class="upc-email" id="upcEmail">—</div>
+                    </div>
+                    <div class="upc-actions">
+                        <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                        <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+            <a href="login.html" id="loginNavLink">Login</a>
+            <button class="hamburger-btn" id="hamburgerBtn"
+                onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+        </nav>
+    </header>
+
+    <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+        <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+            <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+            <a href="index.html" onclick="closeMobileNav()"><span class="nav-icon">🏠</span> Home</a>
+            <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+            <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+        </div>
+    </div>
+
+    <div class="form-container" id="recommendationForm">
+        <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html"
+                style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+
+        <h1>🎓 Letter of Recommendation</h1>
+
+        <h2>Recipient Details</h2>
+        <input type="text" id="dateStr" placeholder="Date *" required>
+        <textarea id="recipientInfo" placeholder="Recipient Name & Address (Optional)" style="height: 80px;"></textarea>
+        <input type="text" id="salutation" placeholder="Salutation (e.g. To Whom It May Concern:)"
+            value="To Whom It May Concern:">
+
+        <h2>Employee Details</h2>
+        <input type="text" id="employeeName" placeholder="Employee Name *" required>
+        <input type="text" id="employeeRole" placeholder="Role/Position">
+        <input type="text" id="tenure" placeholder="Tenure (e.g. 3 years, from 2023 to 2026)">
+
+        <h2>Letter Body</h2>
+        <textarea id="letterBody" placeholder="Enter the recommendation text here..." style="height: 250px;"
+            required></textarea>
+
+        <h2>Signatory (You)</h2>
+        <input type="text" id="senderName" placeholder="Your Name *" required>
+        <input type="text" id="senderRole" placeholder="Your Title/Role">
+        <input type="text" id="senderCompany" placeholder="Company Name">
+        <input type="email" id="senderEmail" placeholder="Your Email">
+        <input type="tel" id="senderPhone" placeholder="Your Phone Number">
+
+        <br>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" onclick="generateRecommendation()">💾 Save Letter</button>
+            <button type="button" onclick="openPDF('recommendation',false)">📥 Download PDF</button>
+        </div>
+
+        <div id="previewSection">
+            <p>✅ Letter saved! Preview your designed PDF:</p>
+            <button class="preview-btn" onclick="openPDF('recommendation',true)">👁 Live Preview</button>
+            <button class="download-btn-2" onclick="openPDF('recommendation',false)">📊 Download PDF</button>
+        </div>
+    </div>
+
+    <footer>© 2026 Smart Biodata Builder</footer>
+
+    <script src="script.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script>
+        window.collectRecommendationData = function () {
+            return {
+                type: 'recommendation',
+                dateStr: document.getElementById('dateStr')?.value || '',
+                recipientInfo: document.getElementById('recipientInfo')?.value || '',
+                salutation: document.getElementById('salutation')?.value || '',
+                employeeName: document.getElementById('employeeName')?.value || '',
+                employeeRole: document.getElementById('employeeRole')?.value || '',
+                tenure: document.getElementById('tenure')?.value || '',
+                letterBody: document.getElementById('letterBody')?.value || '',
+                senderName: document.getElementById('senderName')?.value || '',
+                senderRole: document.getElementById('senderRole')?.value || '',
+                senderCompany: document.getElementById('senderCompany')?.value || '',
+                senderEmail: document.getElementById('senderEmail')?.value || '',
+                senderPhone: document.getElementById('senderPhone')?.value || '',
+                theme: 'recommendation-standard',
+                border: 'none'
+            };
+        };
+
+        window.generateRecommendation = async function () {
+            if (!window.ensureAuth()) return;
+            const data = window.collectRecommendationData();
+            if (!data.employeeName || !data.senderName) {
+                showToast('⚠️ Please enter Employee and Your Name!', 'error');
+                return;
+            }
+            if (!window.increaseCount()) return;
+
+            localStorage.setItem('savedRecommendation', JSON.stringify(data));
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.saveLocalHistory('recommendation', data);
+
+            if (typeof window.incrementDocCount === 'function') {
+                window.incrementDocCount('recommendation', data);
+            }
+
+            showToast('✅ Recommendation Letter saved!');
+            const ps = document.getElementById('previewSection');
+            if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+        };
+
+        const _origOpenPDF = window.openPDF;
+        window.openPDF = async function (type, isPreview = false) {
+            if (type !== 'recommendation') return _origOpenPDF?.(type, isPreview);
+            if (!window.ensureAuth()) return;
+            const data = window.collectRecommendationData();
+            if (!data.employeeName) { showToast('⚠️ Please enter Employee Name!', 'error'); return; }
+
+            localStorage.setItem('pdfData', JSON.stringify(data));
+            window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+        };
+
+        document.getElementById('dateStr').value = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="AI Cover Letter Builder - Generate highly tailored cover letters instantly.">
+    <title>Cover Letter Builder – Smart Biodata Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        .form-container {
+            border-top: 4px solid #4f46e5;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #4f46e5, #ec4899);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 20px;
+        }
+
+        .hero-section h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero-section p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .textarea-box {
+            min-height: 150px;
+            font-family: inherit;
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #fff;
+            white-space: pre-wrap;
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        /* A4 Live Preview Styles */
+        .preview-container {
+            width: 100%;
+            max-width: 794px;
+            margin: 30px auto;
+            background: white;
+            color: black;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 40px;
+            display: none;
+            /* hidden initially */
+            text-align: left;
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+    </style>
+    <!-- Include html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body class="has-bottom-nav">
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">Smart Biodata Builder</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="company.html">Resume</a>
+            <a href="marriage.html">Biodata</a>
+            <a href="dashboard.html">Dashboard</a>
+            <!-- THEME TOGGLE -->
+            <button class="theme-toggle-btn" style="margin-left:18px;" onclick="toggleThemeMode()"
+                aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
+                <span id="themeToggleIcon">☀️</span>
+            </button>
+        </nav>
+    </header>
+
+    <div class="hero-section">
+        <h1>✉️ AI Cover Letter Builder</h1>
+        <p>Paste the job description and your background, and let our AI write a perfect cover letter.</p>
+    </div>
+
+    <main class="container">
+        <form class="form-container" id="clForm">
+
+            <div class="input-group">
+                <label for="jobTitle">Job Title</label>
+                <input type="text" id="jobTitle" placeholder="e.g. Senior Software Engineer" required>
+            </div>
+
+            <div class="input-group">
+                <label for="companyName">Company Name</label>
+                <input type="text" id="companyName" placeholder="e.g. Google" required>
+            </div>
+
+            <div class="input-group">
+                <label for="jobDesc">Job Description</label>
+                <textarea id="jobDesc" class="textarea-box" placeholder="Paste the full job description here..."
+                    required></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="userBg">Your Background / Resume Summary</label>
+                <textarea id="userBg" class="textarea-box"
+                    placeholder="Briefly describe your experience, skills, and why you are a good fit..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="generateBtn"
+                style="background: linear-gradient(135deg, #4f46e5, #ec4899);">
+                ✨ Generate Cover Letter
+            </button>
+
+            <div class="result-box" id="resultBox"></div>
+
+            <!-- A4 Live Preview -->
+            <div class="preview-container" id="a4Preview"></div>
+
+            <div style="display:flex; gap:10px; margin-top:15px; display:none;" id="actionButtons">
+                <button type="button" class="action-btn btn-primary" onclick="copyToClipboard()" style="flex:1;">📋 Copy
+                    Text</button>
+                <button type="button" class="action-btn" style="flex:1; background: #10b981; color: white;"
+                    onclick="downloadPDF()">📥 Download PDF</button>
+            </div>
+        </form>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <a href="index.html" class="bottom-nav-item">
+                <div class="bnav-icon">🏠</div><span class="bnav-label">Home</span>
+            </a>
+            <a href="dashboard.html" class="bottom-nav-item">
+                <div class="bnav-icon">📊</div><span class="bnav-label">Dash</span>
+            </a>
+        </div>
+    </nav>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('clForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('generateBtn');
+            const resBox = document.getElementById('resultBox');
+            const actBtns = document.getElementById('actionButtons');
+
+            const jobTitle = document.getElementById('jobTitle').value;
+            const companyName = document.getElementById('companyName').value;
+            const jobDesc = document.getElementById('jobDesc').value;
+            const userBg = document.getElementById('userBg').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Generating...';
+            resBox.style.display = 'block';
+            resBox.innerHTML = 'Analyzing job description and writing your cover letter...';
+            actBtns.style.display = 'none';
+
+            try {
+                let apiKey = typeof getStoredGeminiApiKey === "function" ? getStoredGeminiApiKey() : localStorage.getItem("geminiApiKey");
+                if (!apiKey) {
+                    throw new Error("No Gemini API Key found. Please add it in the Dashboard or Homepage first.");
+                }
+
+                const promptText = `Write a highly professional, modern, and engaging cover letter for the position of "${jobTitle}" at "${companyName}". 
+            Here is the job description:
+            ${jobDesc}
+            
+            Here is my background/experience:
+            ${userBg}
+            
+            Format the cover letter properly with paragraphs. Do not include placeholder addresses at the top, just start with "Dear Hiring Manager," or similar.`;
+
+                const requestBody = {
+                    contents: [{ parts: [{ text: promptText }] }],
+                    generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+                };
+
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+                    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) }
+                );
+
+                if (!response.ok) throw new Error("Failed to generate.");
+
+                const data = await response.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Error generating content.";
+
+                resBox.style.display = 'none'; // hide the old result box
+                const a4 = document.getElementById('a4Preview');
+                a4.style.display = 'block';
+                a4.innerHTML = text;
+
+                actBtns.style.display = 'flex';
+
+            } catch (error) {
+                resBox.innerHTML = '❌ Error: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '✨ Generate Another';
+            }
+        });
+
+        function copyToClipboard() {
+            const text = document.getElementById('a4Preview').innerText;
+            navigator.clipboard.writeText(text);
+            showToast("✅ Copied to clipboard!");
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('a4Preview');
+            const opt = {
+                margin: 15,
+                filename: 'Cover_Letter.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+
+</html>

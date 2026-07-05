@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#11cb6a">
+<meta name="description" content="Smart Biodata Builder — Create professional resumes, biodata and CVs instantly.">
+<title>Smart Biodata Builder</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+/* ===== MARQUEE TICKER ===== */
+.ticker-wrap{
+  width:100%;background:linear-gradient(90deg,#1a0a3a,#2d1a5e,#1a0a3a);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  overflow:hidden;white-space:nowrap;position:relative;z-index:999;
+  cursor:pointer;
+}
+.ticker-wrap:hover .ticker-move{animation-play-state:paused}
+.ticker-inner{display:inline-block;padding:10px 0;animation:tickerScroll 30s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ticker-text{
+  display:inline-block;padding:0 60px;
+  font-size:13px;font-weight:600;letter-spacing:.3px;
+  background:linear-gradient(90deg,#ffd700,#ffa500,#ff6b6b,#c4b5fd,#67e8f9,#ffd700);
+  background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.ticker-icon{display:inline;-webkit-text-fill-color:initial!important;color:initial;margin:0 6px}
+
+/* ===== PREMIUM UPGRADE POPUP ===== */
+.pup-overlay{
+  position:fixed;inset:0;z-index:99998;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;animation:fadeIn .3s ease;
+}
+.pup-overlay.hidden{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pup-card{
+  background:linear-gradient(145deg,#1a1040,#0f0a28);
+  border:1px solid rgba(255,215,0,.25);
+  border-radius:24px;max-width:380px;width:100%;
+  padding:32px 28px;text-align:center;position:relative;
+  box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,215,0,.1);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.pup-close{
+  position:absolute;top:14px;right:16px;background:rgba(255,255,255,.1);
+  border:none;color:#fff;width:28px;height:28px;border-radius:50%;
+  font-size:14px;cursor:pointer;transition:.2s;font-family:sans-serif;
+}
+.pup-close:hover{background:rgba(255,255,255,.22)}
+.pup-emoji{font-size:54px;display:block;margin-bottom:14px;animation:wiggle 2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.pup-title{
+  font-size:21px;font-weight:800;margin-bottom:8px;
+  background:linear-gradient(90deg,#ffd700,#ffa500);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.pup-sub{font-size:13.5px;color:rgba(255,255,255,.65);margin-bottom:22px;line-height:1.6}
+.pup-features{
+  display:flex;flex-direction:column;gap:8px;
+  margin-bottom:24px;text-align:left;
+}
+.pup-feat{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.05);border-radius:10px;
+  padding:9px 12px;font-size:13px;color:rgba(255,255,255,.85);
+}
+.pup-feat-icon{font-size:18px;flex-shrink:0}
+.pup-upgrade-btn{
+  width:100%;padding:14px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,#ffd700,#ffa500);
+  color:#1a1a1a;font-size:15px;font-weight:800;
+  cursor:pointer;transition:.22s;margin-bottom:10px;
+  font-family:'Poppins',sans-serif;
+  box-shadow:0 8px 28px rgba(255,165,0,.4);
+}
+.pup-upgrade-btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,165,0,.55)}
+.pup-snooze-btn{
+  width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.15);
+  background:transparent;color:rgba(255,255,255,.5);font-size:13px;
+  cursor:pointer;font-family:'Poppins',sans-serif;transition:.2s;
+}
+.pup-snooze-btn:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.06)}
+.pup-count{font-size:11px;color:rgba(255,215,0,.7);margin-top:12px;font-weight:600}
+
+/* ===== ABOUT / HOW-TO LINKS ===== */
+.info-links-bar{
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  padding:14px 20px;flex-wrap:wrap;
+}
+.info-link{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;color:rgba(255,255,255,.65);
+  text-decoration:none;transition:.2s;padding:7px 14px;
+  border-radius:20px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+}
+.info-link:hover{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);transform:translateY(-1px)}
+
+/* ===== FREE COUNTER BADGE ===== */
+.free-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);
+  color:#ff8a8a;border-radius:20px;padding:6px 14px;
+  font-size:12px;font-weight:700;margin-top:10px;
+  animation:pulseBadge 2s ease-in-out infinite;
+}
+@keyframes pulseBadge{0%,100%{opacity:1}50%{opacity:.7}}
+</style>
+</head>
+<body class="has-bottom-nav">
+
+<!-- ===== PREMIUM TICKER ===== -->
+<div class="ticker-wrap" onclick="window.location.href='payment.html'" title="Click to upgrade to Premium">
+  <div class="ticker-inner">
+    <span class="ticker-text"><span class="ticker-icon">⭐</span> Create Professional Biodata, Resume &amp; CV with first 5 FREE access — then Upgrade to Premium for UNLIMITED features! <span class="ticker-icon">🚀</span> Get all themes, PDF download &amp; more for just ₹99/month! <span class="ticker-icon">✨</span> Tap here to activate Premium now!</span>
+    <span class="ticker-text"><span class="ticker-icon">⭐</span> Create Professional Biodata, Resume &amp; CV with first 5 FREE access — then Upgrade to Premium for UNLIMITED features! <span class="ticker-icon">🚀</span> Get all themes, PDF download &amp; more for just ₹99/month! <span class="ticker-icon">✨</span> Tap here to activate Premium now!</span>
+  </div>
+</div>
+
+<!-- ===== PREMIUM UPGRADE POPUP ===== -->
+<div class="pup-overlay hidden" id="premiumPopup" role="dialog" aria-modal="true" aria-label="Upgrade to Premium">
+  <div class="pup-card">
+    <button class="pup-close" onclick="closePremiumPopup()" aria-label="Close">✕</button>
+    <span class="pup-emoji">⭐</span>
+    <div class="pup-title">Upgrade to Premium!</div>
+    <div class="pup-sub">You've used <strong id="popupUsedCount">0</strong> of your 5 free creations.<br>Unlock unlimited access for just <strong style="color:#ffd700">₹99/month</strong>.</div>
+    <div class="pup-features">
+      <div class="pup-feat"><span class="pup-feat-icon">📄</span> Unlimited Resume, Biodata &amp; CV</div>
+      <div class="pup-feat"><span class="pup-feat-icon">🎨</span> All Premium Themes Unlocked</div>
+      <div class="pup-feat"><span class="pup-feat-icon">📥</span> Priority PDF Download</div>
+      <div class="pup-feat"><span class="pup-feat-icon">☁️</span> Cloud Storage &amp; Backup</div>
+    </div>
+    <button class="pup-upgrade-btn" onclick="window.location.href='payment.html'">🔐 Upgrade Now — ₹99/month</button>
+    <button class="pup-snooze-btn" onclick="snoozePremiumPopup()">⏰ Remind me in 5 minutes</button>
+    <div class="pup-count" id="popupFreeLeft"></div>
+  </div>
+</div>
+
+<!-- ===== PREMIUM BAND ===== -->
+<div id="premiumBand" class="premium-band" style="display:none;">
+  <div class="band-content">
+    <span>★</span>
+    <span id="premiumBandText">Premium access</span>
+  </div>
+  <a id="premiumBandBtn" href="payment.html" class="premium-btn">Upgrade</a>
+</div>
+
+<header>
+  <div class="logo">Smart Biodata Builder</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="#" data-protected="true" data-page="company.html">Resume</a>
+    <a href="#" data-protected="true" data-page="marriage.html">Biodata</a>
+    <a href="#" data-protected="true" data-page="cv.html">CV</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="chill.html">Chill Zone</a>
+    <a href="payment.html">Premium</a>
+
+    <!-- THEME TOGGLE -->
+    <button class="theme-toggle-btn" onclick="toggleThemeMode()" aria-label="Toggle Theme" title="Toggle Light/Dark Mode">
+      <span id="themeToggleIcon">☀️</span>
+    </button>
+
+    <!-- USER PROFILE ICON -->
+    <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+      <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+        <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+      </div>
+      <div class="user-profile-card" id="userProfileCard">
+        <div class="upc-header">
+          <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()" title="Click to change photo">
+            <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            <div class="upc-cam-overlay">📷</div>
+          </div>
+          <div class="upc-username" id="upcUsername">User</div>
+          <div class="upc-email" id="upcEmail">—</div>
+          <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+        </div>
+        <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+        <ul class="upc-contact-list">
+          <li>
+            <div class="upc-contact-icon">📧</div>
+            <div class="upc-contact-text">
+              <span class="label">Email</span>
+              <span class="value" id="upcContactEmail">—</span>
+            </div>
+          </li>
+          <li>
+            <div class="upc-contact-icon">📱</div>
+            <div class="upc-contact-text">
+              <span class="label">Phone</span>
+              <span class="value" id="upcContactPhone">Not added</span>
+            </div>
+          </li>
+          <li>
+            <div class="upc-contact-icon">📅</div>
+            <div class="upc-contact-text">
+              <span class="label">Member Since</span>
+              <span class="value" id="upcMemberSince">—</span>
+            </div>
+          </li>
+          <li>
+            <div class="upc-contact-icon">🌐</div>
+            <div class="upc-contact-text">
+              <span class="label">User ID</span>
+              <span class="value" id="upcUserId">—</span>
+            </div>
+          </li>
+        </ul>
+        <div class="upc-divider"></div>
+        <div class="upc-actions">
+          <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+          <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+          <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <a href="login.html" id="loginNavLink">Login</a>
+
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- MOBILE NAV OVERLAY -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()">
+  <div class="mobile-nav-drawer" onclick="event.stopPropagation()">
+    <button class="nav-close-btn" onclick="closeMobileNav()">✕</button>
+    <a href="index.html"><span class="nav-icon">🏠</span> Home</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('company.html')"><span class="nav-icon">📄</span> Resume</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('marriage.html')"><span class="nav-icon">💍</span> Biodata</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('cv.html')"><span class="nav-icon">🎓</span> CV</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('meeting-minutes.html')"><span class="nav-icon">📝</span> Minutes</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('performance-review.html')"><span class="nav-icon">📈</span> Eval</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('memo.html')"><span class="nav-icon">📄</span> Memo</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('recommendation.html')"><span class="nav-icon">🎓</span> Letter</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('invoice.html')"><span class="nav-icon">🧾</span> Invoice</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('leave-request.html')"><span class="nav-icon">✉️</span> Leave</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('proposal.html')"><span class="nav-icon">🚀</span> Proposal</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('sop.html')"><span class="nav-icon">🎓</span> SOP</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('certificate.html')"><span class="nav-icon">🏆</span> Certificate</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('timetable.html')"><span class="nav-icon">📅</span> Timetable</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('nda.html')"><span class="nav-icon">🤝</span> NDA</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('offer-letter.html')"><span class="nav-icon">📝</span> Offer Letter</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('receipt.html')"><span class="nav-icon">🧾</span> Receipt</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('id-card.html')"><span class="nav-icon">🪪</span> ID Card</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('experience-letter.html')"><span class="nav-icon">🏢</span> Experience Letter</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('event-ticket.html')"><span class="nav-icon">🎟️</span> Event Ticket</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('portfolio.html')"><span class="nav-icon">🎨</span> Portfolio</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('rent-receipt.html')"><span class="nav-icon">🏠</span> Rent Receipt</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('calendar.html')"><span class="nav-icon">📅</span> Calendar</a>
+    <a href="#" onclick="closeMobileNav(); return openProtectedPage('flyer.html')"><span class="nav-icon">📢</span> Flyer</a>
+    <a href="dashboard.html" onclick="closeMobileNav()"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="chill.html" onclick="closeMobileNav()"><span class="nav-icon">🎮</span> Chill Zone</a>
+    <a href="payment.html" onclick="closeMobileNav()"><span class="nav-icon">⭐</span> Premium</a>
+    <a href="about.html" onclick="closeMobileNav()"><span class="nav-icon">👨‍💻</span> About Us</a>
+    <a href="howto.html" onclick="closeMobileNav()"><span class="nav-icon">📖</span> How to Use</a>
+    <div class="nav-divider"></div>
+    <button class="install-app-btn" onclick="closeMobileNav(); installAppDirectly()"><span class="nav-icon">📲</span> Install App</button>
+    <button onclick="closeMobileNav(); showShareModal()"><span class="nav-icon">🔗</span> Share App</button>
+  </div>
+</div>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <h1>Create Professional Resume, Biodata &amp; CV</h1>
+  <p>Build resumes, biodata &amp; CVs, upload photo, and download PDF instantly.</p>
+  
+  <div style="margin: 20px auto 30px; max-width: 400px; padding: 0 15px;">
+    <input type="text" id="featureSearch" placeholder="🔍 Search features (e.g. Resume, Ticket)..." style="width: 100%; padding: 14px 22px; border-radius: 30px; border: 1px solid rgba(255,215,0,0.3); background: rgba(255,255,255,0.05); color: white; font-size: 16px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='#ffd700'; this.style.boxShadow='0 0 15px rgba(255,215,0,0.2)'" onblur="this.style.borderColor='rgba(255,215,0,0.3)'; this.style.boxShadow='none'">
+  </div>
+
+  <div class="buttons" id="featureButtons">
+    <a href="#" class="btn" onclick="return openProtectedPage('company.html')">📄 Create Resume</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('marriage.html')">💍 Create Biodata</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('cv.html')">🎓 Create CV</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('meeting-minutes.html')">📝 Meeting Minutes</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('performance-review.html')">📈 Employee Eval</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('memo.html')">📄 Memo Generator</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('recommendation.html')">🎓 Recommendation</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('invoice.html')">🧾 Invoice</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('leave-request.html')">✉️ Leave Request</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('proposal.html')">🚀 Project Proposal</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('sop.html')">🎓 SOP Builder</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('certificate.html')">🏆 Certificate</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('timetable.html')">📅 Class Timetable</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('nda.html')">🤝 NDA</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('offer-letter.html')">📝 Offer Letter</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('receipt.html')">🧾 Receipt Generator</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('id-card.html')">🪪 ID Card Generator</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('business-card.html')">📱 Business Card</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('cover-letter.html')">✉️ AI Cover Letter</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('resignation.html')">✍️ Resignation Letter</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('thankyou.html')">🤝 Thank You Email</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('linkedin-bio.html')">🔗 LinkedIn Bio</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('experience-letter.html')">🏢 Experience Letter</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('event-ticket.html')">🎟️ Event Ticket</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('portfolio.html')">🎨 Portfolio</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('rent-receipt.html')">🏠 Rent Receipt</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('calendar.html')">📅 Calendar</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('flyer.html')">📢 Flyer</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('lesson-plan.html')">📚 Lesson Plan</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('report-card.html')">📊 Report Card</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('school-notice.html')">📢 School Notice</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('fee-receipt.html')">💰 Fee Receipt</a>
+    <a href="#" class="btn" onclick="return openProtectedPage('transfer-certificate.html')">🎓 Transfer Certificate</a>
+    <a href="chill.html" class="btn">🎮 Chill Zone</a>
+    <button type="button" class="btn install-app-btn" onclick="installAppDirectly()">📲 Install App</button>
+    <button type="button" class="btn" onclick="showShareModal()">🔗 Share App</button>
+  </div>
+  
+  <div style="margin-top: 25px; text-align: center; display: flex; justify-content: center; gap: 15px;">
+    <button type="button" id="loadMoreBtn" style="padding: 10px 24px; border-radius: 20px; border: 1px solid #11cb6a; background: transparent; color: #11cb6a; font-size: 15px; cursor: pointer; transition: 0.3s; font-family: 'Outfit', sans-serif;">Load More (5)</button>
+    <button type="button" id="loadLessBtn" style="padding: 10px 24px; border-radius: 20px; border: 1px solid #ff4444; background: transparent; color: #ff4444; font-size: 15px; cursor: pointer; transition: 0.3s; font-family: 'Outfit', sans-serif; display: none;">Show Less</button>
+  </div>
+
+  <div id="freeCountBadge" class="free-badge" style="display:none;">
+    <span>🔓</span> <span id="freeCountText">5 free creations remaining</span>
+  </div>
+</section>
+
+<!-- COIN DASHBOARD -->
+<section class="features" id="coinDashboard" style="padding-top: 20px; display: none;">
+  <h2 style="text-align:center; color:#11cb6a;">🪙 Your Chill Coins</h2>
+  <div style="text-align:center; margin-bottom: 20px;">
+    <div style="display:inline-block; background:rgba(17,203,106,0.1); border: 2px solid #11cb6a; padding: 15px 30px; border-radius: 50px; font-size: 24px; font-weight: bold; color: #11cb6a;">
+      Balance: <span id="homeCoinBalance">0</span>
+    </div>
+    <p style="margin-top: 10px; opacity: 0.8;">Use your coins for discounts on the <a href="payment.html" style="color:#11cb6a; font-weight:bold;">Premium Page</a>!</p>
+  </div>
+  
+  <h3 style="text-align:center; margin-top: 40px; margin-bottom: 20px; font-size: 20px;">Transaction History</h3>
+  <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 20px;" id="coinHistoryContainer">
+    <div id="coinHistoryLog" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- History injected here -->
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+
+<section class="features">
+  <div class="card">
+    <h2>📄 Resume Builder</h2>
+    <p>Professional resume with photo &amp; skills</p>
+  </div>
+  <div class="card">
+    <h2>💍 Biodata Builder</h2>
+    <p>Marriage biodata with family details</p>
+  </div>
+  <div class="card">
+    <h2>🎓 CV Builder</h2>
+    <p>Academic CV for students &amp; professionals</p>
+  </div>
+  <div class="card">
+    <h2>🤖 AI Themes</h2>
+    <p>Gemini-powered theme search</p>
+  </div>
+  <div class="card">
+    <h2>📥 PDF Download</h2>
+    <p>Instant professional PDF generation</p>
+  </div>
+  <div class="card">
+    <h2>📱 Business Card</h2>
+    <p>Digital link-in-bio page</p>
+  </div>
+  <div class="card">
+    <h2>✉️ AI Cover Letter</h2>
+    <p>Auto-generate tailored cover letters</p>
+  </div>
+  <div class="card">
+    <h2>✍️ Resignation Letter</h2>
+    <p>Generate a professional resignation PDF</p>
+  </div>
+  <div class="card">
+    <h2>🤝 Thank You Email</h2>
+    <p>Craft the perfect post-interview follow up</p>
+  </div>
+  <div class="card">
+    <h2>🔗 LinkedIn Bio</h2>
+    <p>Create a compelling professional summary</p>
+  </div>
+  <div class="card">
+    <h2>📝 Meeting Minutes</h2>
+    <p>Generate professional meeting records</p>
+  </div>
+  <div class="card">
+    <h2>📈 Employee Eval</h2>
+    <p>Create performance reviews</p>
+  </div>
+  <div class="card">
+    <h2>📄 Memo Generator</h2>
+    <p>Create official company memos</p>
+  </div>
+  <div class="card">
+    <h2>🎓 Recommendation</h2>
+    <p>Write recommendation letters</p>
+  </div>
+  <div class="card">
+    <h2>🧾 Invoice</h2>
+    <p>Generate professional invoices</p>
+  </div>
+  <div class="card">
+    <h2>✉️ Leave Request</h2>
+    <p>Draft leave applications quickly</p>
+  </div>
+  <div class="card">
+    <h2>🚀 Project Proposal</h2>
+    <p>Build comprehensive project proposals</p>
+  </div>
+  <div class="card">
+    <h2>🎓 SOP Builder</h2>
+    <p>Write a Statement of Purpose</p>
+  </div>
+  <div class="card">
+    <h2>🏆 Certificate</h2>
+    <p>Generate beautiful certificates</p>
+  </div>
+  <div class="card">
+    <h2>📅 Class Timetable</h2>
+    <p>Create organized class schedules</p>
+  </div>
+  <div class="card">
+    <h2>🤝 NDA</h2>
+    <p>Draft Non-Disclosure Agreements</p>
+  </div>
+  <div class="card">
+    <h2>📝 Offer Letter</h2>
+    <p>Generate employment offer letters</p>
+  </div>
+  <div class="card">
+    <h2>🧾 Receipt Generator</h2>
+    <p>Create standard payment receipts</p>
+  </div>
+  <div class="card">
+    <h2>🪪 ID Card Generator</h2>
+    <p>Design custom identity cards</p>
+  </div>
+  <div class="card">
+    <h2>🏢 Experience Letter</h2>
+    <p>Generate work experience letters</p>
+  </div>
+  <div class="card">
+    <h2>🎟️ Event Ticket</h2>
+    <p>Design custom event tickets</p>
+  </div>
+  <div class="card">
+    <h2>🎨 Portfolio</h2>
+    <p>Create a stunning visual portfolio</p>
+  </div>
+  <div class="card">
+    <h2>🏠 Rent Receipt</h2>
+    <p>Generate house rent receipts</p>
+  </div>
+  <div class="card">
+    <h2>📅 Calendar</h2>
+    <p>Generate clean monthly calendars</p>
+  </div>
+  <div class="card">
+    <h2>📢 Flyer</h2>
+    <p>Create promotional event flyers</p>
+  </div>
+  <div class="card">
+    <h2>📸 Passport Photo</h2>
+    <p>Create standard passport size photos</p>
+  </div>
+  <div class="card">
+    <h2>🗜️ Image Compressor</h2>
+    <p>Resize and compress images instantly</p>
+  </div>
+  <div class="card">
+    <h2>🎮 Chill Zone</h2>
+    <p>Relax and play some mini-games</p>
+  </div>
+</section>
+
+<!-- GEMINI API KEY -->
+<section class="ai-key-section">
+  <div class="ai-key-card">
+    <div class="ai-key-header">
+      <span class="ai-key-icon">🤖</span>
+      <div>
+        <div class="ai-key-title">Google Gemini API Key</div>
+        <div class="ai-key-sub">Set once — powers AI Theme Search on Resume &amp; Biodata pages</div>
+      </div>
+    </div>
+    <div class="ai-key-row">
+      <input type="password" id="geminiApiKeyInput" placeholder="Paste your Google AI Studio API key here (optional)" autocomplete="off">
+      <button type="button" id="saveGeminiKeyBtn" onclick="saveGeminiKey()">💾 Save Key</button>
+    </div>
+    <div class="ai-key-status" id="geminiKeyStatus"></div>
+  </div>
+</section>
+
+<!-- PREMIUM PROMO -->
+<section class="hero">
+  <h1>Premium Plan ₹99</h1>
+  <p>Unlimited resumes + biodata + CV + all templates</p>
+  <div class="buttons">
+    <a href="payment.html" class="btn">⭐ Upgrade Now</a>
+  </div>
+</section>
+
+<!-- ABOUT / HOW-TO LINKS -->
+<div class="info-links-bar">
+  <a href="about.html" class="info-link">👨‍💻 About Us</a>
+  <a href="howto.html" class="info-link">📖 How to Use</a>
+  <a href="payment.html" class="info-link">⭐ Premium Plan</a>
+</div>
+
+<footer>© 2026 Smart Biodata Builder — Made with ❤️ by Vishesh Agrawal</footer>
+
+<!-- BOTTOM NAV BAR -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <div class="bottom-nav-inner">
+    <a href="index.html" class="bottom-nav-item">
+      <div class="bnav-icon">🏠</div>
+      <span class="bnav-label">Home</span>
+    </a>
+    <a href="#" class="bottom-nav-item" onclick="return openProtectedPage('company.html')">
+      <div class="bnav-icon">📄</div>
+      <span class="bnav-label">Resume</span>
+    </a>
+    <a href="#" class="bottom-nav-item" onclick="return openProtectedPage('marriage.html')">
+      <div class="bnav-icon">💍</div>
+      <span class="bnav-label">Biodata</span>
+    </a>
+    <a href="#" class="bottom-nav-item" onclick="return openProtectedPage('cv.html')">
+      <div class="bnav-icon">🎓</div>
+      <span class="bnav-label">CV</span>
+    </a>
+    <a href="dashboard.html" class="bottom-nav-item">
+      <div class="bnav-icon">📊</div>
+      <span class="bnav-label">Dashboard</span>
+    </a>
+  </div>
+</nav>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+
+<script>
+/* ===== SERVICE WORKER ===== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e; window.deferredPrompt = e;
+  if (window.showInstallBanner) window.showInstallBanner();
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null; window.deferredPrompt = null;
+  if (window.hideInstallBanner) window.hideInstallBanner();
+});
+
+/* ===== FREE COUNT BADGE ===== */
+function updateFreeCountDisplay() {
+  const isPremium = localStorage.getItem('premium') === 'true';
+  const badge     = document.getElementById('freeCountBadge');
+  const text      = document.getElementById('freeCountText');
+  if (!badge || !text) return;
+  if (isPremium) { badge.style.display = 'none'; return; }
+  const used = Number(localStorage.getItem('count')) || 0;
+  const left = Math.max(0, 5 - used);
+  badge.style.display = 'inline-flex';
+  text.textContent = left > 0 ? `${left} free creation${left===1?'':'s'} remaining` : 'Free limit reached — Upgrade for more!';
+  badge.style.background = left > 0 ? 'rgba(255,107,107,.12)' : 'rgba(255,165,0,.15)';
+  badge.style.color      = left > 0 ? '#ff8a8a' : '#ffd700';
+  badge.style.borderColor= left > 0 ? 'rgba(255,107,107,.3)' : 'rgba(255,165,0,.35)';
+}
+
+/* ===== PREMIUM UPGRADE POPUP ===== */
+function shouldShowPremiumPopup() {
+  const isPremium = localStorage.getItem('premium') === 'true';
+  if (isPremium) return false;
+  const snoozedUntil = localStorage.getItem('premiumPopupSnoozed');
+  if (snoozedUntil && Date.now() < Number(snoozedUntil)) return false;
+  return true;
+}
+
+function showPremiumPopup() {
+  if (!shouldShowPremiumPopup()) return;
+  const used = Number(localStorage.getItem('count')) || 0;
+  const left = Math.max(0, 5 - used);
+  const el = document.getElementById('popupUsedCount');
+  const elLeft = document.getElementById('popupFreeLeft');
+  if (el) el.textContent = used;
+  if (elLeft) elLeft.textContent = left > 0
+    ? `⚡ ${left} free creation${left===1?'':'s'} left before limit`
+    : '🚫 Free limit reached! Upgrade to continue.';
+  document.getElementById('premiumPopup').classList.remove('hidden');
+}
+
+window.closePremiumPopup = function() {
+  document.getElementById('premiumPopup').classList.add('hidden');
+};
+window.snoozePremiumPopup = function() {
+  localStorage.setItem('premiumPopupSnoozed', Date.now() + 5 * 60 * 1000);
+  closePremiumPopup();
+  if (window.showToast) showToast('⏰ Reminder snoozed for 5 minutes.', 'success');
+};
+
+/* ===== INIT ===== */
+window.addEventListener('authStateUpdated', () => {
+  updateFreeCountDisplay();
+  // Show popup after 4 seconds if not premium
+  setTimeout(() => {
+    if (shouldShowPremiumPopup()) showPremiumPopup();
+  }, 4000);
+});
+window.addEventListener('DOMContentLoaded', () => {
+  updateFreeCountDisplay();
+  initFeaturePagination();
+});
+
+/* ===== FEATURE SEARCH & LOAD MORE LOGIC ===== */
+function initFeaturePagination() {
+  const searchInput = document.getElementById('featureSearch');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  const loadLessBtn = document.getElementById('loadLessBtn');
+  const container = document.getElementById('featureButtons');
+  if (!container || !searchInput || !loadMoreBtn || !loadLessBtn) return;
+  
+  const allBtns = Array.from(container.children);
+  
+  const baseCount = 3;
+  let currentVisibleCount = baseCount;
+  const loadIncrement = 5;
+  
+  function renderButtons(filterText = '') {
+    const isSearching = filterText.trim().length >= 3;
+    const query = filterText.toLowerCase().trim();
+    
+    allBtns.forEach((btn, index) => {
+      const text = btn.textContent.toLowerCase();
+      
+      if (isSearching) {
+        if (text.includes(query)) btn.style.display = 'inline-flex';
+        else btn.style.display = 'none';
+      } else {
+        if (index < currentVisibleCount) btn.style.display = 'inline-flex';
+        else btn.style.display = 'none';
+      }
+    });
+    
+    if (isSearching) {
+      loadMoreBtn.style.display = 'none';
+      loadLessBtn.style.display = 'none';
+    } else {
+      // Load More Button
+      if (currentVisibleCount >= allBtns.length) {
+        loadMoreBtn.style.display = 'none';
+      } else {
+        loadMoreBtn.style.display = 'inline-block';
+        const remaining = allBtns.length - currentVisibleCount;
+        loadMoreBtn.textContent = `Load More (${Math.min(remaining, loadIncrement)})`;
+      }
+      
+      // Load Less Button
+      if (currentVisibleCount > baseCount) {
+        loadLessBtn.style.display = 'inline-block';
+      } else {
+        loadLessBtn.style.display = 'none';
+      }
+    }
+  }
+  
+  // Initial render
+  renderButtons();
+  
+  // Search event
+  searchInput.addEventListener('input', (e) => {
+    renderButtons(e.target.value);
+  });
+  
+  // Load more event
+  loadMoreBtn.addEventListener('click', () => {
+    currentVisibleCount += loadIncrement;
+    renderButtons();
+  });
+
+  // Load less event
+  loadLessBtn.addEventListener('click', () => {
+    currentVisibleCount = Math.max(baseCount, currentVisibleCount - loadIncrement);
+    renderButtons();
+    // Scroll slightly up so the user doesn't lose context
+    loadLessBtn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  });
+}
+</script>
+<!-- COIN POPUP -->
+<div id="coinPopupOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: white; color: #1e293b; padding: 25px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.3);">
+        <div style="font-size: 40px; margin-bottom: 10px;">🎮</div>
+        <h2 style="margin-bottom: 10px; font-size: 22px; font-weight: 700;">Chill Zone Rewards!</h2>
+        <p style="margin-bottom: 20px; font-size: 15px; color: #475569;">You've been active for a while! Take a break, earn coins, and get premium discounts.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="chill.html" style="background: #2575fc; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px;">🕹️ Earn More Coins</a>
+            
+            <a href="payment.html" id="useCoinPopupBtn" style="background: #11cb6a; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px;">💰 Use Coins for Premium</a>
+            
+            <button onclick="document.getElementById('coinPopupOverlay').style.display='none'" style="background: transparent; border: none; color: #64748b; margin-top: 10px; cursor: pointer; font-size: 14px; text-decoration: underline;">Remind me in 30 mins</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Coin Popup Logic
+function showCoinPopup() {
+    const isPremium = localStorage.getItem('premium') === 'true';
+    const popup = document.getElementById('coinPopupOverlay');
+    const useBtn = document.getElementById('useCoinPopupBtn');
+    const coins = typeof window.getChillCoins === 'function' ? window.getChillCoins() : 0;
+    if (coins > 0) {
+        useBtn.style.display = 'inline-block';
+        useBtn.textContent = `💰 Use ${coins} Coins for Premium`;
+    } else {
+        useBtn.style.display = 'none';
+    }
+    popup.style.display = 'flex';
+}
+// Show popup after 1.5s on home page (only once per session)
+if (!sessionStorage.getItem('coinPopupShown')) {
+    setTimeout(() => {
+        showCoinPopup();
+        sessionStorage.setItem('coinPopupShown', 'true');
+    }, 1500);
+}
+// Optionally remind every 30 mins
+setInterval(showCoinPopup, 30 * 60 * 1000);
+
+// Render Coin Dashboard
+function renderCoinDashboard() {
+    if (typeof window.getChillCoins !== 'function') return;
+    
+    const balance = window.getChillCoins();
+    const history = window.getCoinHistory();
+    
+    // Show dashboard only if user has logged in or earned coins
+    const dashboard = document.getElementById('coinDashboard');
+    if (balance > 0 || (history && history.length > 0)) {
+        dashboard.style.display = 'block';
+    } else {
+        dashboard.style.display = 'none';
+        return; // Nothing to render
+    }
+    
+    document.getElementById('homeCoinBalance').textContent = balance;
+    
+    const logDiv = document.getElementById('coinHistoryLog');
+    logDiv.innerHTML = ''; // clear
+    
+    if (!history || history.length === 0) {
+        logDiv.innerHTML = '<p style="text-align:center; color:#888;">No transactions yet. Play games to earn coins!</p>';
+        return;
+    }
+    
+    // Render top N history items on home page
+    window.coinHistoryVisibleCount = window.coinHistoryVisibleCount || 3;
+    history.slice(0, window.coinHistoryVisibleCount).forEach(item => {
+        const d = new Date(item.date).toLocaleDateString();
+        const sign = item.type === 'earned' ? '+' : '-';
+        const color = item.type === 'earned' ? '#11cb6a' : '#ff4757';
+        
+        logDiv.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 12px; border-bottom: 1px solid #eee; gap: 15px;">
+                <div style="font-size:13px; color:#888; white-space: nowrap;">${d}</div>
+                <div style="font-weight:600; color:#333; text-align:left; flex-grow: 1; font-size: 14px;">
+                    ${item.reason || 'Transaction'}
+                </div>
+                <div style="font-weight:bold; font-size: 16px; color:${color}; white-space: nowrap;">
+                    ${sign}${item.amount}
+                </div>
+            </div>
+        `;
+    });
+
+    let btnHtml = '<div style="text-align: center; margin-top: 15px; display: flex; justify-content: center; gap: 10px;">';
+    if (window.coinHistoryVisibleCount < history.length) {
+        btnHtml += `<button type="button" onclick="window.coinHistoryVisibleCount += 5; renderCoinDashboard();" style="padding: 6px 16px; border-radius: 20px; border: 1px solid #11cb6a; background: transparent; color: #11cb6a; font-size: 13px; cursor: pointer; transition: 0.3s; font-family: 'Outfit', sans-serif;">Load More</button>`;
+    }
+    if (window.coinHistoryVisibleCount > 3) {
+        btnHtml += `<button type="button" onclick="window.coinHistoryVisibleCount = Math.max(3, window.coinHistoryVisibleCount - 5); renderCoinDashboard();" style="padding: 6px 16px; border-radius: 20px; border: 1px solid #ff4444; background: transparent; color: #ff4444; font-size: 13px; cursor: pointer; transition: 0.3s; font-family: 'Outfit', sans-serif;">Show Less</button>`;
+    }
+    btnHtml += '</div>';
+    logDiv.innerHTML += btnHtml;
+}
+document.addEventListener('DOMContentLoaded', renderCoinDashboard);
+window.addEventListener('coinBalanceChanged', renderCoinDashboard);
+window.addEventListener('authStateUpdated', renderCoinDashboard);
+
+// --- FEATURES GRID TOGGLE LOGIC ---
+(function() {
+    const featuresGrid = document.querySelector('section.features:not(#coinDashboard)');
+    if (!featuresGrid) return;
+    const cards = featuresGrid.querySelectorAll('.card');
+    if (cards.length <= 8) return;
+    
+    // Hide extra cards
+    cards.forEach((card, index) => {
+        if (index >= 8) card.style.display = 'none';
+    });
+    
+    // Add toggle button container
+    const toggleContainer = document.createElement('div');
+    toggleContainer.style.textAlign = 'center';
+    toggleContainer.style.marginTop = '10px';
+    toggleContainer.style.marginBottom = '40px';
+    toggleContainer.style.width = '100%';
+    
+    const toggleBtn = document.createElement('button');
+    toggleBtn.innerHTML = 'Show More Actions ▼';
+    toggleBtn.style.padding = '10px 24px';
+    toggleBtn.style.borderRadius = '20px';
+    toggleBtn.style.border = '1px solid #11cb6a';
+    toggleBtn.style.background = 'transparent';
+    toggleBtn.style.color = '#11cb6a';
+    toggleBtn.style.fontSize = '14px';
+    toggleBtn.style.fontWeight = 'bold';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.style.transition = '0.3s';
+    toggleBtn.style.fontFamily = "'Outfit', sans-serif";
+    
+    let isExpanded = false;
+    toggleBtn.onclick = () => {
+        isExpanded = !isExpanded;
+        cards.forEach((card, index) => {
+            if (index >= 8) {
+                card.style.display = isExpanded ? 'block' : 'none';
+            }
+        });
+        toggleBtn.innerHTML = isExpanded ? 'Show Less ▲' : 'Show More Actions ▼';
+    };
+    
+    toggleContainer.appendChild(toggleBtn);
+    featuresGrid.parentNode.insertBefore(toggleContainer, featuresGrid.nextSibling);
+})();
+</script>
+</body>
+</html>

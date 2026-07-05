@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6a11cb">
+  <meta name="description" content="About Smart Biodata Builder — built by Vishesh Agrawal">
+  <title>About Us — Smart Biodata Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ===== PAGE STYLES ===== */
+    .about-hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: linear-gradient(135deg, rgba(106, 17, 203, .3), rgba(37, 117, 252, .2));
+    }
+
+    .dev-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6a11cb, #2575fc, #11cb6a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      margin: 0 auto 20px;
+      box-shadow: 0 12px 40px rgba(106, 17, 203, .45);
+      animation: floatAvatar 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatAvatar {
+      from {
+        transform: translateY(0)
+      }
+
+      to {
+        transform: translateY(-10px)
+      }
+    }
+
+    .dev-name {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .dev-role {
+      font-size: 15px;
+      color: rgba(255, 255, 255, .6);
+      margin-bottom: 22px
+    }
+
+    .about-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(17, 203, 106, .14);
+      border: 1px solid rgba(17, 203, 106, .3);
+      color: #11cb6a;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .about-section {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    .section-card {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-card p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, .7);
+      line-height: 1.75;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .tech-item {
+      background: rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, .09);
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .8);
+      transition: .2s;
+    }
+
+    .tech-item:hover {
+      background: rgba(255, 255, 255, .12);
+      transform: translateY(-2px)
+    }
+
+    .tech-icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 7px
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px
+    }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: .2s;
+      cursor: pointer;
+    }
+
+    .contact-btn:hover {
+      background: rgba(255, 255, 255, .16);
+      transform: translateY(-2px)
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px
+    }
+
+    .stat-box {
+      flex: 1;
+      min-width: 100px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 14px;
+      padding: 18px 12px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffd700, #ffa500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .5);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: .2s;
+      box-shadow: 0 8px 24px rgba(106, 17, 203, .38);
+      margin: 10px 0 40px;
+    }
+
+    .back-home:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(106, 17, 203, .5)
+    }
+  </style>
+</head>
+
+<body class="has-bottom-nav">
+
+  <!-- PREMIUM BAND -->
+  <div id="premiumBand" class="premium-band" style="display:none;">
+    <div class="band-content"><span>★</span><span id="premiumBandText">Premium</span></div>
+    <a id="premiumBandBtn" href="payment.html" class="premium-btn">Manage</a>
+  </div>
+
+  <header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" style="color:#c4b5fd">About</a>
+      <a href="howto.html">How to Use</a>
+      <a href="payment.html">Premium</a>
+      <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px;display:none;">
+        <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+          <img id="navAvatarImg" src="default_avatar.png" alt="Profile">
+        </div>
+        <div class="user-profile-card" id="userProfileCard">
+          <div class="upc-header">
+            <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()">
+              <img id="upcAvatarImg" src="default_avatar.png" alt="Profile">
+              <div class="upc-cam-overlay">📷</div>
+            </div>
+            <div class="upc-username" id="upcUsername">User</div>
+            <div class="upc-email" id="upcEmail">—</div>
+            <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+          </div>
+          <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+          <div class="upc-divider"></div>
+          <div class="upc-actions">
+            <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+            <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+            <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+      <a href="login.html" id="loginNavLink">Login</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <div class="about-hero">
+    <div class="dev-avatar">👨‍💻</div>
+    <div class="dev-name">Vishesh Agrawal</div>
+    <div class="dev-role">Full-Stack Developer &amp; Creator</div>
+    <div class="about-badge">⚡ Smart Biodata Builder — v2.0</div>
+  </div>
+
+  <!-- ABOUT SECTIONS -->
+  <div class="about-section">
+
+    <div class="section-card">
+      <h2>📱 About Smart Biodata Builder</h2>
+      <p>
+        Smart Biodata Builder is a powerful, next-generation web application that lets you create professional
+        <strong>Resumes</strong>, <strong>Biodatas</strong>, <strong>CVs</strong>, <strong>Cover Letters</strong>,
+        <strong>Invoices</strong>, <strong>Event Tickets</strong>, and over 15 other essential documents in minutes!
+        <br><br>
+        Whether you're a student, job seeker, or professional, our app has everything you need. Featuring beautiful
+        themes, <strong>QR Code integration</strong> on every document, <strong>Google Gemini AI</strong> powered
+        assistance, and instant PDF downloads — all right from your phone or browser.
+      </p>
+    </div>
+
+    <!-- Developer -->
+    <div class="section-card">
+      <h2>👨‍💻 Meet the Developer</h2>
+      <p>
+        Hi! I'm <strong style="color:#c4b5fd">Vishesh Agrawal</strong>, a passionate full-stack developer
+        and student. I built Smart Biodata Builder to solve a real problem — most biodata and resume
+        tools are either expensive, complicated, or look outdated.
+        <br><br>
+        My goal was to build something that's <em>beautiful, fast, and accessible for everyone</em> —
+        especially students and job seekers who need quality documents but don't want to pay big subscription fees.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:vishesh@example.com" class="contact-btn">📧 Email Me</a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="contact-btn">⌨️ GitHub</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" class="contact-btn">💼 LinkedIn</a>
+      </div>
+    </div>
+
+    <!-- App Stats -->
+    <div class="section-card">
+      <h2>📊 App Highlights</h2>
+      <div class="stats-row">
+        <div class="stat-box"><span class="stat-num">23+</span><span class="stat-lbl">Creation Tools</span></div>
+        <div class="stat-box"><span class="stat-num">AI</span><span class="stat-lbl">Gemini Powered</span></div>
+        <div class="stat-box"><span class="stat-num">QR</span><span class="stat-lbl">Scannable PDFs</span></div>
+        <div class="stat-box"><span class="stat-num">5</span><span class="stat-lbl">Free Basics</span></div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="section-card">
+      <h2>🛠️ Built With</h2>
+      <p>Modern, fast technologies — no heavy frameworks, just pure web power.</p>
+      <div class="tech-grid">
+        <div class="tech-item"><span class="tech-icon">🌐</span>HTML5</div>
+        <div class="tech-item"><span class="tech-icon">🎨</span>CSS3</div>
+        <div class="tech-item"><span class="tech-icon">⚡</span>JavaScript</div>
+        <div class="tech-item"><span class="tech-icon">🔥</span>Firebase</div>
+        <div class="tech-item"><span class="tech-icon">🤖</span>Gemini AI</div>
+        <div class="tech-item"><span class="tech-icon">💳</span>Razorpay</div>
+        <div class="tech-item"><span class="tech-icon">📱</span>PWA</div>
+        <div class="tech-item"><span class="tech-icon">📄</span>html2pdf</div>
+      </div>
+    </div>
+
+    <!-- Mission -->
+    <div class="section-card">
+      <h2>🎯 Our Mission</h2>
+      <p>
+        To make professional document creation <strong>free, beautiful, and accessible</strong> for every
+        student and job seeker in India and beyond. We believe everyone deserves a stunning resume —
+        regardless of their budget.
+        <br><br>
+        <em>"Your first impression matters. Let's make it count."</em>
+      </p>
+    </div>
+
+    <div style="text-align:center;padding:20px 0">
+      <a href="index.html" class="back-home">🏠 Back to Home</a>
+    </div>
+
+  </div>
+
+  <footer>© 2026 Smart Biodata Builder — Made with ❤️ by Vishesh Agrawal</footer>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item">
+        <div class="bnav-icon">🏠</div><span class="bnav-label">Home</span>
+      </a>
+      <a href="about.html" class="bottom-nav-item">
+        <div class="bnav-icon">👨‍💻</div><span class="bnav-label">About</span>
+      </a>
+      <a href="howto.html" class="bottom-nav-item">
+        <div class="bnav-icon">📖</div><span class="bnav-label">How to</span>
+      </a>
+      <a href="dashboard.html" class="bottom-nav-item">
+        <div class="bnav-icon">📊</div><span class="bnav-label">Dashboard</span>
+      </a>
+      <a href="payment.html" class="bottom-nav-item">
+        <div class="bnav-icon">⭐</div><span class="bnav-label">Premium</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="script.js"></script>
+  <script type="module" src="firebase.js"></script>
+</body>
+
+</html>

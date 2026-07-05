@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Leave Request Letter - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes sbbFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #previewSection {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 16px 20px;
+            background: rgba(255,255,255,0.12); border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.25); animation: sbbFadeUp 0.5s ease;
+        }
+        #previewSection p { color: white; font-size: 14px; font-weight: 500; margin: 0; flex: 1; min-width: 180px; }
+        .preview-btn, .download-btn-2 {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+            cursor: pointer; border: none; transition: 0.2s; font-family: 'Poppins', sans-serif;
+        }
+        .preview-btn { background: white; color: #6a11cb; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .preview-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .download-btn-2 { background: linear-gradient(135deg,#11cb6a,#0fad5c); color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        .download-btn-2:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="form-container" id="leaveForm">
+    <p id="authNotice" class="auth-notice">⚠️ Please <a href="login.html" style="color:yellow;font-weight:700;">login</a> to save your document.</p>
+    
+    <h1>✉️ Leave Request</h1>
+
+    <h2>Your Details</h2>
+    <input type="text" id="employeeName" placeholder="Your Name *" required>
+    <input type="text" id="employeeRole" placeholder="Your Role/Designation">
+    <input type="date" id="currentDate" required>
+
+    <h2>Manager Details</h2>
+    <input type="text" id="managerName" placeholder="Manager Name *" required>
+    <input type="text" id="managerRole" placeholder="Manager Title (e.g. HR Manager)">
+
+    <h2>Leave Details</h2>
+    <input type="text" id="leaveType" placeholder="Leave Type (e.g., Sick Leave, Vacation) *" required>
+    <input type="date" id="startDate" required>
+    <input type="date" id="endDate" required>
+    
+    <textarea id="leaveReason" placeholder="Reason for Leave" style="height: 100px;" required></textarea>
+    <textarea id="handoverDetails" placeholder="Handover / Contact details while away (Optional)" style="height: 80px;"></textarea>
+
+    <br>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" onclick="generateLeaveRequest()">💾 Save Letter</button>
+        <button type="button" onclick="openPDF('leave-request',false)">📥 Download PDF</button>
+    </div>
+
+    <div id="previewSection">
+        <p>✅ Letter saved! Preview your designed PDF:</p>
+        <button class="preview-btn" onclick="openPDF('leave-request',true)">👁 Live Preview</button>
+        <button class="download-btn-2" onclick="openPDF('leave-request',false)">📊 Download PDF</button>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+window.collectLeaveData = function() {
+    return {
+        type: 'leave-request',
+        employeeName: document.getElementById('employeeName')?.value || '',
+        employeeRole: document.getElementById('employeeRole')?.value || '',
+        currentDate: document.getElementById('currentDate')?.value || '',
+        managerName: document.getElementById('managerName')?.value || '',
+        managerRole: document.getElementById('managerRole')?.value || '',
+        leaveType: document.getElementById('leaveType')?.value || '',
+        startDate: document.getElementById('startDate')?.value || '',
+        endDate: document.getElementById('endDate')?.value || '',
+        leaveReason: document.getElementById('leaveReason')?.value || '',
+        handoverDetails: document.getElementById('handoverDetails')?.value || '',
+        theme: 'leave-standard',
+        border: 'none'
+    };
+};
+
+window.generateLeaveRequest = async function() {
+    if (!window.ensureAuth()) return;
+    const data = window.collectLeaveData();
+    if (!data.employeeName || !data.managerName) {
+        showToast('⚠️ Please enter all required fields!', 'error');
+        return;
+    }
+    if (!window.increaseCount()) return;
+    
+    localStorage.setItem('savedLeave', JSON.stringify(data));
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.saveLocalHistory('leave-request', data);
+    
+    if (typeof window.incrementDocCount === 'function') {
+        window.incrementDocCount('leave-request', data);
+    }
+    
+    showToast('✅ Leave Request saved!');
+    const ps = document.getElementById('previewSection');
+    if (ps) { ps.style.display = 'flex'; ps.style.animation = 'sbbFadeUp 0.5s ease'; }
+};
+
+const _origOpenPDF = window.openPDF;
+window.openPDF = async function(type, isPreview = false) {
+    if (type !== 'leave-request') return _origOpenPDF?.(type, isPreview);
+    if (!window.ensureAuth()) return;
+    const data = window.collectLeaveData();
+    if (!data.employeeName) { showToast('⚠️ Please enter Employee Name!', 'error'); return; }
+    
+    localStorage.setItem('pdfData', JSON.stringify(data));
+    window.open(isPreview ? 'pdf.html?preview=1' : 'pdf.html', '_blank');
+};
+
+document.getElementById('currentDate').valueAsDate = new Date();
+</script>
+</body>
+</html>

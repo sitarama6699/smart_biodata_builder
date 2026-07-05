@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6a11cb">
+    <title>LinkedIn Bio Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="has-bottom-nav">
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <button class="theme-toggle-btn" style="margin-left:18px;" onclick="toggleThemeMode()">
+            <span id="themeToggleIcon">☀️</span>
+        </button>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="display:none; margin-left:18px;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile">
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+    </nav>
+</header>
+
+<main class="creation-page">
+    <div class="editor-layout">
+        <!-- LEFT: FORM -->
+        <div class="form-container">
+            <h1 style="margin-bottom:20px; font-weight:800; background:linear-gradient(90deg,#6a11cb,#2575fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">🔗 LinkedIn Bio</h1>
+            
+            <div class="input-group">
+                <label>Current Role</label>
+                <input type="text" id="inRole" placeholder="e.g. Full Stack Developer" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Years of Experience</label>
+                <input type="number" id="inYears" placeholder="e.g. 5" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Top 3 Skills (Comma separated)</label>
+                <input type="text" id="inSkills" placeholder="e.g. React, Node.js, Cloud Architecture" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Passionate About</label>
+                <input type="text" id="inPassion" placeholder="e.g. building scalable web apps" oninput="updatePreview()">
+            </div>
+            
+            <div class="input-group">
+                <label>Tone</label>
+                <select id="inTone" onchange="updatePreview()">
+                    <option value="professional">Professional & Direct</option>
+                    <option value="storyteller">Storyteller</option>
+                    <option value="action">Action-Oriented</option>
+                </select>
+            </div>
+            
+            <button class="pay-btn" style="margin-top:20px; background:linear-gradient(135deg, #0a66c2, #004182);" onclick="copyBio()">📋 Copy to Clipboard</button>
+        </div>
+
+        <!-- RIGHT: PREVIEW -->
+        <div class="preview-container">
+            <div class="a4-preview-wrapper" style="transform: scale(0.85); transform-origin: top center;">
+                <div class="a4-page" style="padding: 30px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #333; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; width: 100%; height: auto; min-height: 300px; text-align: left; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    
+                    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                        <div style="width: 50px; height: 50px; background: #e2e8f0; border-radius: 50%; margin-right: 15px;"></div>
+                        <div>
+                            <strong style="display: block;">About</strong>
+                        </div>
+                    </div>
+                    
+                    <div id="bioContent" style="white-space: pre-wrap; word-wrap: break-word;">
+                        <!-- Content generated here -->
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+    function updatePreview() {
+        const role = document.getElementById('inRole').value || '[Role]';
+        const years = document.getElementById('inYears').value || '[X]';
+        const skillsRaw = document.getElementById('inSkills').value || '[Skill 1], [Skill 2], [Skill 3]';
+        const passion = document.getElementById('inPassion').value || '[passion/interest]';
+        const tone = document.getElementById('inTone').value;
+        
+        let content = "";
+        
+        if (tone === 'professional') {
+            content = `I am a results-driven ${role} with over ${years} years of experience in the industry. My expertise lies in ${skillsRaw}, and I have a proven track record of delivering high-quality solutions.\n\nI am particularly passionate about ${passion} and constantly strive to bring innovation and efficiency to every project I undertake.\n\nAlways open to networking with like-minded professionals and exploring opportunities where I can contribute my skills to drive impactful results.`;
+        } else if (tone === 'storyteller') {
+            content = `My journey as a ${role} over the past ${years} years has been fueled by a deep curiosity for how things work and a desire to build better solutions.\n\nFrom mastering ${skillsRaw} to collaborating with cross-functional teams, I've learned that technology is only as good as the problems it solves. That's why I am so passionate about ${passion}.\n\nWhen I'm not working, you'll find me exploring new industry trends or brainstorming the next big idea. Let's connect and build something great together!`;
+        } else if (tone === 'action') {
+            content = `${role} | ${years}+ Years Experience | Specialist in ${skillsRaw}\n\nI thrive in fast-paced environments where I can leverage my expertise to solve complex challenges. Driven by a passion for ${passion}, I focus on executing strategies that produce measurable outcomes and scale efficiently.\n\nKey Competencies:\n- ${skillsRaw.split(',').map(s => s.trim()).join('\n- ')}\n\nLooking to collaborate? Feel free to reach out!`;
+        }
+        
+        document.getElementById('bioContent').textContent = content;
+    }
+    
+    function copyBio() {
+        if (!window.checkUsageLimit()) return;
+        const text = document.getElementById('bioContent').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            window.incrementUsage();
+            showToast("✅ Bio copied to clipboard!");
+        }).catch(err => {
+            showToast("Failed to copy text.", "error");
+        });
+    }
+    
+    document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#11cb6a">
+    <title>Passport Photo Creator - Smart Biodata Builder</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .photo-tool-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+        .canvas-container {
+            width: 300px;
+            height: 300px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        /* The canvas inside is scaled to fit 300x300 for preview, but actual size is 600x600 */
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .controls {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .control-group label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #11cb6a;
+        }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+<header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="payment.html">Premium</a>
+        <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px; display:none;">
+            <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+                <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+            </div>
+            <div class="user-profile-card" id="userProfileCard">
+                <div class="upc-header">
+                    <div class="upc-username" id="upcUsername">User</div>
+                    <div class="upc-email" id="upcEmail">—</div>
+                </div>
+                <div class="upc-actions">
+                    <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+                    <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        <a href="login.html" id="loginNavLink">Login</a>
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </nav>
+</header>
+
+<div class="form-container">
+    <h1>📸 Passport Photo Creator</h1>
+    <p style="text-align:center; margin-bottom:20px; font-size:14px; opacity:0.8;">Upload your photo, adjust the position, and download a perfect 2x2 inch (600x600px) passport photo.</p>
+
+    <div class="photo-tool-container">
+        <button class="btn" style="width:100%; max-width:400px;" onclick="document.getElementById('fileInput').click()">
+            Upload Photo
+        </button>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+
+        <div class="canvas-container" id="canvasWrapper" style="display:none;">
+            <canvas id="photoCanvas" width="600" height="600"></canvas>
+        </div>
+
+        <div class="controls" id="photoControls" style="display:none;">
+            <div class="control-group">
+                <label>Zoom</label>
+                <input type="range" id="zoomSlider" min="0.1" max="3" step="0.01" value="1" oninput="drawCanvas()">
+            </div>
+            <div class="control-group">
+                <label>Position X (Left/Right)</label>
+                <input type="range" id="xSlider" min="-1000" max="1000" step="1" value="0" oninput="drawCanvas()">
+            </div>
+            <div class="control-group">
+                <label>Position Y (Up/Down)</label>
+                <input type="range" id="ySlider" min="-1000" max="1000" step="1" value="0" oninput="drawCanvas()">
+            </div>
+            
+            <div class="control-group">
+                <label>Photo Filter Color</label>
+                <select id="photoFilter" onchange="drawCanvas()" style="width:100%; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-family:inherit;">
+                    <option value="none">None (Original)</option>
+                    <option value="grayscale(100%)">Black & White</option>
+                    <option value="sepia(100%)">Sepia</option>
+                    <option value="contrast(150%)">High Contrast</option>
+                    <option value="brightness(130%)">Brighten</option>
+                </select>
+            </div>
+            
+            <div class="control-group" style="flex-direction:row; align-items:center; gap:10px; margin-top:5px;">
+                <input type="checkbox" id="unblurCheck" onchange="drawCanvas()" style="width:18px; height:18px;">
+                <label style="margin:0;">Apply Sharpen (Unblur)</label>
+            </div>
+
+            <div class="control-group" style="margin-top:10px;">
+                <label>Name (Below Photo)</label>
+                <input type="text" id="photoName" placeholder="e.g. JOHN DOE" oninput="drawCanvas()" style="width:100%; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-family:inherit;">
+            </div>
+            <div class="control-group">
+                <label>Date of Birth (Optional)</label>
+                <input type="text" id="photoDOB" placeholder="e.g. DOB: 01/01/2000" oninput="drawCanvas()" style="width:100%; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-family:inherit;">
+            </div>
+            <div class="control-group">
+                <label>Creation Date (Optional)</label>
+                <input type="text" id="photoDate" placeholder="e.g. Date: 05/07/2026" oninput="drawCanvas()" style="width:100%; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-family:inherit;">
+            </div>
+            <button class="btn" onclick="downloadPassportPhoto()" style="margin-top: 10px; background: linear-gradient(135deg, #11cb6a, #0fad5c); color:white; border:none; padding:12px; font-weight:700; border-radius:8px; cursor:pointer;">
+                ⬇️ Download Passport Photo
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer>© 2026 Smart Biodata Builder</footer>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+<script>
+    const canvas = document.getElementById('photoCanvas');
+    const ctx = canvas.getContext('2d');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const xSlider = document.getElementById('xSlider');
+    const ySlider = document.getElementById('ySlider');
+    const photoFilter = document.getElementById('photoFilter');
+    const unblurCheck = document.getElementById('unblurCheck');
+    const photoName = document.getElementById('photoName');
+    const photoDOB = document.getElementById('photoDOB');
+    const photoDate = document.getElementById('photoDate');
+    
+    let img = new Image();
+    let isImageLoaded = false;
+    let baseScale = 1;
+
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.onload = function() {
+                isImageLoaded = true;
+                document.getElementById('canvasWrapper').style.display = 'block';
+                document.getElementById('photoControls').style.display = 'flex';
+                
+                // Calculate base scale to fit image within 600x600 covering it
+                const scaleX = 600 / img.width;
+                const scaleY = 600 / img.height;
+                baseScale = Math.max(scaleX, scaleY);
+                
+                // Reset sliders
+                zoomSlider.value = 1;
+                xSlider.value = 0;
+                ySlider.value = 0;
+                
+                drawCanvas();
+            }
+            img.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+
+    function applySharpen(ctx, w, h) {
+        // 1. Get original pixels
+        const originalData = ctx.getImageData(0, 0, w, h);
+        const orig = originalData.data;
+
+        // 2. Create a blurred version using native, high-quality gaussian blur
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = w;
+        offCanvas.height = h;
+        const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+        
+        offCtx.putImageData(originalData, 0, 0); // Put original image
+        
+        // Draw the blurred image over itself
+        offCtx.filter = 'blur(2px)';
+        offCtx.drawImage(offCanvas, 0, 0);
+        
+        const blurredData = offCtx.getImageData(0, 0, w, h);
+        const blur = blurredData.data;
+        
+        // 3. Apply Unsharp Mask formula: Original + (Original - Blurred) * amount
+        // This is exactly how Photoshop's Unsharp Mask works, preventing pixel tearing!
+        const amount = 0.8; // Safe strength level
+        
+        for (let i = 0; i < orig.length; i += 4) {
+            orig[i]   = orig[i]   + (orig[i]   - blur[i])   * amount;
+            orig[i+1] = orig[i+1] + (orig[i+1] - blur[i+1]) * amount;
+            orig[i+2] = orig[i+2] + (orig[i+2] - blur[i+2]) * amount;
+        }
+        
+        ctx.putImageData(originalData, 0, 0);
+    }
+
+    function drawCanvas() {
+        if (!isImageLoaded) return;
+        
+        ctx.filter = 'none';
+        ctx.fillStyle = '#ffffff'; 
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        const zoom = parseFloat(zoomSlider.value);
+        const offsetX = parseFloat(xSlider.value);
+        const offsetY = parseFloat(ySlider.value);
+        
+        const currentScale = baseScale * zoom;
+        const scaledWidth = img.width * currentScale;
+        const scaledHeight = img.height * currentScale;
+        
+        const dx = (canvas.width - scaledWidth) / 2 + offsetX;
+        const dy = (canvas.height - scaledHeight) / 2 + offsetY;
+        
+        // Ensure highest quality scaling to prevent pixelation before sharpening
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        ctx.filter = photoFilter.value !== 'none' ? photoFilter.value : 'none';
+        ctx.drawImage(img, dx, dy, scaledWidth, scaledHeight);
+        ctx.filter = 'none';
+        
+        if (unblurCheck.checked) {
+            applySharpen(ctx, canvas.width, canvas.height);
+        }
+        
+        const nameText = photoName.value.trim();
+        const dobText = photoDOB.value.trim();
+        const dateText = photoDate.value.trim();
+        
+        if (nameText || dobText || dateText) {
+            let lines = (nameText ? 1 : 0) + (dobText ? 1 : 0) + (dateText ? 1 : 0);
+            const padding = 15;
+            const lineHeight = 28;
+            const placardHeight = (lines * lineHeight) + padding * 2;
+            const startY = canvas.height - placardHeight;
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, startY, canvas.width, placardHeight);
+            
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            
+            let currentY = startY + padding;
+            
+            if (nameText) {
+                ctx.font = 'bold 24px sans-serif';
+                ctx.fillText(nameText.toUpperCase(), canvas.width / 2, currentY);
+                currentY += lineHeight;
+            }
+            ctx.font = '20px sans-serif';
+            if (dobText) {
+                ctx.fillText(dobText, canvas.width / 2, currentY);
+                currentY += lineHeight;
+            }
+            if (dateText) {
+                ctx.fillText(dateText, canvas.width / 2, currentY);
+            }
+        }
+    }
+
+    function downloadPassportPhoto() {
+        if (!isImageLoaded) return;
+        
+        const dataURL = canvas.toDataURL('image/jpeg', 1.0);
+        const a = document.createElement('a');
+        a.href = dataURL;
+        a.download = 'passport-photo.jpg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        
+        if (typeof showToast === 'function') {
+            showToast('✅ Passport photo downloaded!');
+        }
+    }
+</script>
+</body>
+</html>

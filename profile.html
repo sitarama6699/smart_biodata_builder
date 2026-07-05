@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6a11cb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Edit your Smart Biodata Builder profile – update name, phone number and photo.">
+  <title>Edit Profile – Smart Biodata Builder</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    .profile-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 100px 16px 60px;
+    }
+
+    .profile-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .profile-title {
+      text-align: center;
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff 20%, #c4b5fd 60%, #f9a8d4 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .profile-subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 32px;
+    }
+
+    .avatar-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid rgba(196, 181, 253, 0.6);
+      cursor: pointer;
+      box-shadow: 0 0 0 6px rgba(196, 181, 253, 0.1);
+      transition: box-shadow 0.3s;
+    }
+
+    .avatar-ring:hover {
+      box-shadow: 0 0 0 10px rgba(196, 181, 253, 0.2);
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-cam {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: #6a11cb;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .avatar-hint {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    #profilePhotoInput {
+      display: none;
+    }
+
+    .pf-group {
+      margin-bottom: 20px;
+    }
+
+    .pf-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 7px;
+    }
+
+    .pf-input-wrap {
+      position: relative;
+    }
+
+    .pf-input-wrap .pf-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    .pf-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: 'Poppins', sans-serif;
+      padding: 13px 14px 13px 44px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pf-input:focus {
+      border-color: rgba(196, 181, 253, 0.7);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .pf-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pf-input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pf-select {
+      width: 120px;
+      min-width: 100px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.85rem;
+      font-family: 'Poppins', sans-serif;
+      padding: 13px 8px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .pf-select:focus {
+      border-color: rgba(196, 181, 253, 0.7);
+    }
+
+    .pf-select option {
+      background: #1e1535;
+      color: #fff;
+    }
+
+    .pf-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      min-height: 22px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      padding: 0 8px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .pf-msg.ok {
+      color: #86efac;
+    }
+
+    .pf-msg.err {
+      color: #fca5a5;
+    }
+
+    .pf-save-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #2575fc);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      box-shadow: 0 6px 24px rgba(124, 58, 237, 0.4);
+    }
+
+    .pf-save-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(124, 58, 237, 0.55);
+    }
+
+    .pf-save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 22px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: #fff;
+    }
+
+    @media (max-width: 480px) {
+      .profile-card {
+        padding: 28px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px;display:none;">
+        <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()" title="Your Profile">
+          <img id="navAvatarImg" src="default_avatar.png" alt="Profile Photo">
+        </div>
+        <div class="user-profile-card" id="userProfileCard">
+          <div class="upc-header">
+            <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()"
+              title="Click to change photo">
+              <img id="upcAvatarImg" src="default_avatar.png" alt="Profile Photo">
+              <div class="upc-cam-overlay">📷</div>
+            </div>
+            <div class="upc-username" id="upcUsername">User</div>
+            <div class="upc-email" id="upcEmail">—</div>
+            <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+          </div>
+          <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+          <ul class="upc-contact-list">
+            <li>
+              <div class="upc-contact-icon">📧</div>
+              <div class="upc-contact-text"><span class="label">Email</span><span class="value"
+                  id="upcContactEmail">—</span></div>
+            </li>
+            <li>
+              <div class="upc-contact-icon">📱</div>
+              <div class="upc-contact-text"><span class="label">Phone</span><span class="value" id="upcContactPhone">Not
+                  added</span></div>
+            </li>
+            <li>
+              <div class="upc-contact-icon">📅</div>
+              <div class="upc-contact-text"><span class="label">Member Since</span><span class="value"
+                  id="upcMemberSince">—</span></div>
+            </li>
+            <li>
+              <div class="upc-contact-icon">🌐</div>
+              <div class="upc-contact-text"><span class="label">User ID</span><span class="value"
+                  id="upcUserId">—</span></div>
+            </li>
+          </ul>
+          <div class="upc-divider"></div>
+          <div class="upc-actions">
+            <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+            <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+            <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+      <a href="login.html" id="loginNavLink">Login</a>
+      <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="profile-page">
+    <div class="profile-card">
+      <h1 class="profile-title">✏️ Edit Profile</h1>
+      <p class="profile-subtitle">Update your personal information</p>
+
+      <div class="avatar-section">
+        <div class="avatar-ring" onclick="document.getElementById('profilePhotoInput').click()"
+          title="Click to change photo">
+          <img id="profileAvatarImg" src="default_avatar.png" alt="Profile Photo">
+          <div class="avatar-cam">📷</div>
+        </div>
+        <div class="avatar-hint">Tap photo to change</div>
+        <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhotoChange(this)">
+      </div>
+
+      <div class="pf-group">
+        <label class="pf-label" for="pfName">Display Name</label>
+        <div class="pf-input-wrap">
+          <span class="pf-icon">👤</span>
+          <input class="pf-input" type="text" id="pfName" placeholder="Your full name" autocomplete="name">
+        </div>
+      </div>
+
+      <div class="pf-group">
+        <label class="pf-label" for="pfEmail">Email Address</label>
+        <div class="pf-input-wrap">
+          <span class="pf-icon">📧</span>
+          <input class="pf-input" type="email" id="pfEmail" placeholder="—" disabled>
+        </div>
+      </div>
+
+      <div class="pf-group">
+        <label class="pf-label" for="pfPhone">Phone Number</label>
+        <div class="phone-row">
+          <select class="pf-select" id="pfCountryCode">
+            <option value="+91">🇮🇳 +91</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+81">🇯🇵 +81</option>
+            <option value="+86">🇨🇳 +86</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+33">🇫🇷 +33</option>
+            <option value="+7">🇷🇺 +7</option>
+            <option value="+55">🇧🇷 +55</option>
+            <option value="+92">🇵🇰 +92</option>
+            <option value="+880">🇧🇩 +880</option>
+            <option value="+94">🇱🇰 +94</option>
+            <option value="+977">🇳🇵 +977</option>
+          </select>
+          <div class="pf-input-wrap" style="flex:1;">
+            <span class="pf-icon">📱</span>
+            <input class="pf-input" type="tel" id="pfPhone" placeholder="9876543210" maxlength="15" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-msg" id="pfMsg"></div>
+
+      <button class="pf-save-btn" id="pfSaveBtn" onclick="saveProfile()">💾 Save Changes</button>
+
+      <div style="text-align:center">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="firebase.js"></script>
+  <script>
+    function loadProfile() {
+      const user = window.currentUser;
+      if (!user) return;
+      const saved = localStorage.getItem('profilePhoto');
+      if (saved) document.getElementById('profileAvatarImg').src = saved;
+      document.getElementById('pfName').value = user.displayName || '';
+      document.getElementById('pfEmail').value = user.email || '';
+      const rawPhone = localStorage.getItem('userPhone_' + user.uid) || '';
+      const codes = ['+880', '+977', '+971', '+92', '+94', '+81', '+86', '+49', '+61', '+55', '+44', '+33', '+7', '+91', '+1'];
+      let matched = false;
+      for (const code of codes) {
+        if (rawPhone.startsWith(code)) {
+          document.getElementById('pfCountryCode').value = code;
+          document.getElementById('pfPhone').value = rawPhone.slice(code.length);
+          matched = true; break;
+        }
+      }
+      if (!matched && rawPhone) document.getElementById('pfPhone').value = rawPhone;
+    }
+
+    function waitForUser(cb, tries = 0) {
+      if (window.currentUser) { cb(); return; }
+      if (tries > 30) return;
+      setTimeout(() => waitForUser(cb, tries + 1), 300);
+    }
+    waitForUser(loadProfile);
+
+    function handleProfilePhotoChange(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        document.getElementById('profileAvatarImg').src = dataUrl;
+        const ni = document.getElementById('navAvatarImg');
+        const ui = document.getElementById('upcAvatarImg');
+        if (ni) ni.src = dataUrl;
+        if (ui) ui.src = dataUrl;
+        localStorage.setItem('profilePhoto', dataUrl);
+        showMsg('✅ Photo updated!', 'ok');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    async function saveProfile() {
+      const user = window.currentUser;
+      if (!user) { showMsg('❌ Not logged in.', 'err'); return; }
+      const name = document.getElementById('pfName').value.trim();
+      const code = document.getElementById('pfCountryCode').value;
+      const num = document.getElementById('pfPhone').value.trim();
+      if (!name) { showMsg('⚠️ Please enter your name.', 'err'); return; }
+      if (!num || !/^\d{6,15}$/.test(num)) { showMsg('⚠️ Please enter a valid phone number.', 'err'); return; }
+      const phone = code + num;
+      const btn = document.getElementById('pfSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '💾 Saving…';
+      clearMsg();
+      try {
+        if (phone) localStorage.setItem('userPhone_' + user.uid, phone);
+        if (window._updateDisplayName) await window._updateDisplayName(name);
+        if (window._saveUserDocPublic) await window._saveUserDocPublic(user, { name, phone, displayName: name, email: user.email });
+        const upcName = document.getElementById('upcUsername');
+        if (upcName) upcName.textContent = name;
+        const upcPhone = document.getElementById('upcContactPhone');
+        if (upcPhone) upcPhone.textContent = phone || 'Not added';
+        showMsg('✅ Profile saved successfully!', 'ok');
+      } catch (err) {
+        console.error('Save error:', err);
+        showMsg('❌ Error: ' + (err.message || 'Please try again.'), 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Save Changes';
+      }
+    }
+
+    function showMsg(txt, type) {
+      const el = document.getElementById('pfMsg');
+      el.textContent = txt;
+      el.className = 'pf-msg ' + type;
+    }
+    function clearMsg() {
+      const el = document.getElementById('pfMsg');
+      el.textContent = ''; el.className = 'pf-msg';
+    }
+  </script>
+</body>
+
+</html>

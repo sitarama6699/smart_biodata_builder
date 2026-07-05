@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6a11cb">
+  <meta name="description" content="How to use Smart Biodata Builder — complete step-by-step guide">
+  <title>How to Use — Smart Biodata Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    .guide-hero {
+      text-align: center;
+      padding: 50px 20px 36px;
+      background: linear-gradient(135deg, rgba(106, 17, 203, .28), rgba(37, 117, 252, .18));
+    }
+
+    .guide-hero h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .guide-hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, .65)
+    }
+
+    .guide-content {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 24px 20px 40px
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .11);
+      border-radius: 20px;
+      padding: 24px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      transition: .2s;
+    }
+
+    .step-card:hover {
+      background: rgba(255, 255, 255, .1);
+      transform: translateX(4px)
+    }
+
+    .step-num {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(106, 17, 203, .4);
+    }
+
+    .step-body h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px
+    }
+
+    .step-body p {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .65);
+      line-height: 1.7
+    }
+
+    .step-body ul {
+      list-style: none;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-body ul li {
+      font-size: 13px;
+      color: rgba(255, 255, 255, .7);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 8px;
+    }
+
+    .step-body ul li::before {
+      content: '✦';
+      color: #c4b5fd;
+      font-size: 10px;
+      margin-top: 2px;
+      flex-shrink: 0
+    }
+
+    /* Section Title */
+    .guide-section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin: 32px 0 16px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .guide-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .15), transparent);
+    }
+
+    /* FAQ */
+    .faq-item {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      padding: 16px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      transition: .2s;
+    }
+
+    .faq-q:hover {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .faq-q .faq-arrow {
+      transition: transform .25s;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .4);
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-arrow {
+      transform: rotate(180deg)
+    }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+      padding: 0 18px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .65);
+      line-height: 1.7;
+    }
+
+    .faq-item.open .faq-a {
+      max-height: 200px;
+      padding: 0 18px 16px
+    }
+
+    /* Tip Box */
+    .tip-box {
+      background: rgba(17, 203, 106, .1);
+      border: 1px solid rgba(17, 203, 106, .25);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .8);
+      line-height: 1.65;
+    }
+
+    .tip-icon {
+      font-size: 22px;
+      flex-shrink: 0
+    }
+
+    .warn-box {
+      background: rgba(255, 165, 0, .1);
+      border: 1px solid rgba(255, 165, 0, .25);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .8);
+      line-height: 1.65;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: .2s;
+      box-shadow: 0 8px 24px rgba(106, 17, 203, .38);
+      margin: 10px 0 40px;
+    }
+
+    .back-home:hover {
+      transform: translateY(-2px)
+    }
+  </style>
+</head>
+
+<body class="has-bottom-nav">
+
+  <!-- PREMIUM BAND -->
+  <div id="premiumBand" class="premium-band" style="display:none;">
+    <div class="band-content"><span>★</span><span id="premiumBandText">Premium</span></div>
+    <a id="premiumBandBtn" href="payment.html" class="premium-btn">Manage</a>
+  </div>
+
+  <header>
+    <div class="logo">Smart Biodata Builder</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="howto.html" style="color:#c4b5fd">How to Use</a>
+      <a href="payment.html">Premium</a>
+      <div class="user-icon-wrapper" id="userIconWrapper" style="margin-left:18px;display:none;">
+        <div class="user-avatar-btn online" id="navAvatarBtn" onclick="toggleProfileCard()">
+          <img id="navAvatarImg" src="default_avatar.png" alt="Profile">
+        </div>
+        <div class="user-profile-card" id="userProfileCard">
+          <div class="upc-header">
+            <div class="upc-avatar-ring" onclick="document.getElementById('upc-photo-input').click()">
+              <img id="upcAvatarImg" src="default_avatar.png" alt="Profile">
+              <div class="upc-cam-overlay">📷</div>
+            </div>
+            <div class="upc-username" id="upcUsername">User</div>
+            <div class="upc-email" id="upcEmail">—</div>
+            <div class="upc-plan-badge free" id="upcPlanBadge">⭐ Free Plan</div>
+          </div>
+          <input type="file" id="upc-photo-input" accept="image/*" onchange="handlePhotoChange(this)">
+          <div class="upc-divider"></div>
+          <div class="upc-actions">
+            <a href="dashboard.html" class="upc-action-btn">📊 Dashboard</a>
+            <a href="profile.html" class="upc-action-btn">✏️ Edit Profile</a>
+            <button class="upc-action-btn logout-btn" onclick="logout()">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+      <a href="login.html" id="loginNavLink">Login</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <div class="guide-hero">
+    <div style="font-size:52px;margin-bottom:16px">📖</div>
+    <h1>How to Use Smart Biodata Builder</h1>
+    <p>A complete step-by-step guide to create stunning documents in minutes</p>
+  </div>
+
+  <div class="guide-content">
+
+    <!-- GETTING STARTED -->
+    <div class="guide-section-title">🚀 Getting Started</div>
+
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Create Your Account</h3>
+        <p>Go to the <strong>Sign In</strong> page and click <em>"Create Account"</em>. Enter your name, email, and a
+          password (minimum 6 characters). You'll be automatically logged in after registration — no email verification
+          needed!</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Sign In (Returning Users)</h3>
+        <p>If you already have an account, simply enter your email and password on the Sign In tab and click <em>"Sign
+            In"</em>. You can also use <strong>Google Sign-In</strong> for instant access.</p>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-icon">💡</div>
+      <div>You get <strong>5 free creations</strong> — shared across Resume, Biodata, and CV. After that, upgrade to
+        <strong>Premium (₹99/month)</strong> for unlimited access.
+      </div>
+    </div>
+
+    <!-- CREATING DOCUMENTS -->
+    <div class="guide-section-title">📄 Creating Documents</div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Explore 23+ Creation Tools</h3>
+        <p>Click the <strong>⋮ Content Menu</strong> (top right) to access over 23 document generators including:</p>
+        <ul>
+          <li>Resumes, CVs, and Marriage Biodatas</li>
+          <li>Cover Letters, SOPs, and Recommendation Letters</li>
+          <li>Invoices, Receipts, and Event Tickets</li>
+          <li>Experience Letters, Offer Letters, and NDAs</li>
+          <li>ID Cards, Business Cards, and more!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>Fill In Your Details & Choose Themes</h3>
+        <p>Select any tool from the dashboard or content menu. Fill in your information, upload photos if required, and
+          choose from our professionally designed themes. Our smart UI automatically adjusts layouts to look perfect.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>Scannable QR Codes</h3>
+        <p>Every generated document now automatically includes a <strong>Unique QR Code</strong> at the bottom! When
+          anyone scans it with their phone camera, they will be able to view your document's details instantly.</p>
+      </div>
+    </div>
+
+    <!-- DOWNLOADING PDF -->
+    <div class="guide-section-title">📥 Downloading Your Document</div>
+
+    <div class="step-card">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h3>Download as PDF</h3>
+        <p>Once you've filled in your details and chosen a theme, click the <strong>"📥 Download PDF"</strong> button.
+          Your professional document will be generated and downloaded instantly to your device.</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h3>Share Your Document</h3>
+        <p>After downloading, you can share your PDF directly from your device via WhatsApp, Email, or any other app.
+          Use the <strong>"🔗 Share App"</strong> button to invite friends!</p>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div class="guide-section-title">🤖 Google Gemini AI Assistance</div>
+
+    <div class="step-card">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h3>AI Cover Letter & Themes</h3>
+        <p>The entire platform is integrated with Gemini AI! The API key is now built-in automatically. You can use the
+          <strong>AI Cover Letter</strong> tool to generate tailored letters for any job description instantly.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">9</div>
+      <div class="step-body">
+        <h3>AI Help Desk</h3>
+        <p>Look for the floating <strong>AI Chat Icon</strong> in the bottom right corner of any page. Ask it anything
+          about how to use the app, formatting tips, or career advice — it's there to help you 24/7!</p>
+      </div>
+    </div>
+
+    <!-- PREMIUM & CHILL ZONE -->
+    <div class="guide-section-title">⭐ Premium & Chill Zone</div>
+
+    <div class="step-card">
+      <div class="step-num">10</div>
+      <div class="step-body">
+        <h3>Upgrade to Premium</h3>
+        <p>After your 5 free creations, go to <strong>"⭐ Premium"</strong>. Click <em>"Pay Securely with Razorpay"</em>
+          and complete the ₹99 payment to unlock unlimited creations for all 23+ tools! You can also view your full
+          <strong>Payment History</strong> on your Dashboard.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">11</div>
+      <div class="step-body">
+        <h3>Play Games to Earn Discounts!</h3>
+        <p>Visit the <strong>🎮 Chill Zone</strong> from your Dashboard. Play mini-games like Snake, Memory, Flappy,
+          Runner, and Parking to earn <strong>Chill Coins</strong>. Every 10 coins give you a ₹1 discount on your Premium
+          subscription!</p>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <div class="tip-icon">⚠️</div>
+      <div>Your coin discounts are applied automatically at checkout! If payment succeeds but premium doesn't activate,
+        check your Dashboard history — everything is securely logged.</div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="guide-section-title">❓ Frequently Asked Questions</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my data saved on the server? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! Your document counts and premium status are saved in Firebase (Google's cloud). Your form
+        data is stored locally on your device for privacy.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I use it on my phone? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Absolutely! Smart Biodata Builder is a fully responsive PWA (Progressive Web App). You can
+        install it on your Android or iOS home screen for the best experience — just like a native app.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">What happens after my 5 free creations? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">After 5 free creations, you'll need to upgrade to Premium (₹99/month) for unlimited document
+        creation. Your existing documents remain accessible.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I edit my document after creating it? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! Go to your Dashboard to view recently created documents. You can re-open and edit them
+        anytime. Each edit uses one creation from your count.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How do I install the app on my phone? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">On Android: Open in Chrome → tap the 3-dot menu → "Add to Home Screen". On iPhone: Open in
+        Safari → tap the Share icon → "Add to Home Screen". Done!</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my payment secure? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! All payments are processed securely by Razorpay — India's most trusted payment gateway. We
+        never store your card details.</div>
+    </div>
+
+    <div style="text-align:center;padding:20px 0">
+      <a href="index.html" class="back-home">🏠 Start Creating Now</a>
+    </div>
+
+  </div>
+
+  <footer>© 2026 Smart Biodata Builder — Made with ❤️ by Vishesh Agrawal</footer>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item">
+        <div class="bnav-icon">🏠</div><span class="bnav-label">Home</span>
+      </a>
+      <a href="about.html" class="bottom-nav-item">
+        <div class="bnav-icon">👨‍💻</div><span class="bnav-label">About</span>
+      </a>
+      <a href="howto.html" class="bottom-nav-item">
+        <div class="bnav-icon">📖</div><span class="bnav-label">How to</span>
+      </a>
+      <a href="dashboard.html" class="bottom-nav-item">
+        <div class="bnav-icon">📊</div><span class="bnav-label">Dashboard</span>
+      </a>
+      <a href="payment.html" class="bottom-nav-item">
+        <div class="bnav-icon">⭐</div><span class="bnav-label">Premium</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    function toggleFaq(item) {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+  </script>
+  <script src="script.js"></script>
+  <script type="module" src="firebase.js"></script>
+</body>
+
+</html>

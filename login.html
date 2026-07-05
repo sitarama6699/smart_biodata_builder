@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0818">
+<meta name="description" content="Sign in to Smart Biodata Builder — beautifully crafted resumes & biodata.">
+<title>Sign In — Smart Biodata Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ BASE ============ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --purple:#7c6fff;
+  --purple-d:#5b4fe9;
+  --cyan:#22d3ee;
+  --pink:#f472b6;
+  --green:#34d399;
+  --bg:#0a0818;
+  --card:rgba(255,255,255,.055);
+  --card-border:rgba(255,255,255,.10);
+  --input-bg:rgba(255,255,255,.06);
+  --input-border:rgba(255,255,255,.12);
+  --input-focus:rgba(124,111,255,.7);
+  --text:#f0edff;
+  --text-muted:rgba(240,237,255,.45);
+  --text-faint:rgba(240,237,255,.2);
+}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:20px 16px 56px;
+}
+
+/* ============ ANIMATED MESH BG ============ */
+.mesh{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(124,111,255,.22) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 40% at 90% 85%, rgba(34,211,238,.16) 0%, transparent 65%),
+    radial-gradient(ellipse 35% 30% at 80% 15%, rgba(244,114,182,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 45% at 10% 90%, rgba(52,211,153,.10) 0%, transparent 65%);
+  animation:meshShift 18s ease-in-out infinite alternate;
+}
+@keyframes meshShift{
+  0%  {opacity:1;transform:scale(1)}
+  50% {opacity:.85;transform:scale(1.04) translate(12px,8px)}
+  100%{opacity:1;transform:scale(1.02) translate(-8px,14px)}
+}
+
+/* Floating particles */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.p{
+  position:absolute;border-radius:50%;
+  animation:float linear infinite;opacity:0
+}
+.p:nth-child(1){width:4px;height:4px;background:#7c6fff;left:12%;animation-duration:12s;animation-delay:0s}
+.p:nth-child(2){width:3px;height:3px;background:#22d3ee;left:28%;animation-duration:9s;animation-delay:-3s}
+.p:nth-child(3){width:5px;height:5px;background:#f472b6;left:55%;animation-duration:15s;animation-delay:-7s}
+.p:nth-child(4){width:3px;height:3px;background:#34d399;left:72%;animation-duration:11s;animation-delay:-2s}
+.p:nth-child(5){width:4px;height:4px;background:#7c6fff;left:88%;animation-duration:13s;animation-delay:-5s}
+.p:nth-child(6){width:2px;height:2px;background:#22d3ee;left:40%;animation-duration:10s;animation-delay:-9s}
+@keyframes float{
+  0%  {transform:translateY(110vh);opacity:0}
+  10% {opacity:.7}
+  90% {opacity:.5}
+  100%{transform:translateY(-10vh);opacity:0}
+}
+
+/* ============ WRAPPER ============ */
+.wrap{position:relative;z-index:1;width:100%;max-width:420px}
+
+/* ============ BRAND ============ */
+.brand{text-align:center;margin-bottom:36px}
+.logo-ring{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:72px;height:72px;border-radius:22px;
+  background:linear-gradient(145deg,#7c6fff,#5b4fe9,#22d3ee);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 16px 48px rgba(124,111,255,.45);
+  margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.logo-ring::before{
+  content:'';position:absolute;inset:-50%;
+  background:conic-gradient(from 0deg,transparent 60%,rgba(255,255,255,.18) 80%,transparent 100%);
+  animation:spin 4s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-ring img{width:40px;height:40px;object-fit:contain;position:relative;z-index:1}
+.brand-name{
+  font-size:24px;font-weight:800;letter-spacing:-.6px;
+  background:linear-gradient(100deg,#fff 0%,#c4b5fd 45%,#67e8f9 90%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;margin-bottom:6px;
+}
+.brand-tag{font-size:13px;color:var(--text-muted)}
+
+/* ============ CARD ============ */
+.card{
+  background:var(--card);
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  border:1px solid var(--card-border);
+  border-radius:28px;
+  box-shadow:
+    0 0 0 1px rgba(124,111,255,.06),
+    0 40px 100px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.07);
+  overflow:hidden;
+  animation:cardIn .5s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(40px)scale(.96)}
+  to{opacity:1;transform:none}
+}
+.card-top{
+  background:linear-gradient(160deg,rgba(124,111,255,.1) 0%,rgba(34,211,238,.05) 100%);
+  border-bottom:1px solid var(--card-border);
+  padding:0 6px;
+}
+
+/* ============ TOGGLE (Login / Register) ============ */
+.toggle{
+  display:flex;gap:4px;padding:6px;
+  background:rgba(0,0,0,.25);border-radius:16px;margin:18px 0;
+}
+.tgl-btn{
+  flex:1;padding:11px 8px;border:none;border-radius:12px;
+  font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:all .25s;
+  color:rgba(255,255,255,.4);background:transparent;letter-spacing:.1px;
+}
+.tgl-btn.active{
+  background:linear-gradient(135deg,#7c6fff,#5b4fe9);
+  color:#fff;
+  box-shadow:0 4px 18px rgba(124,111,255,.45),inset 0 1px 0 rgba(255,255,255,.15);
+  transform:scale(1.01);
+}
+.tgl-btn:not(.active):hover{color:rgba(255,255,255,.72);background:rgba(255,255,255,.05)}
+
+/* ============ FORM AREA ============ */
+.form-area{padding:24px 26px 26px}
+
+/* ============ MESSAGE BAR ============ */
+.msg-bar{
+  display:none;padding:12px 16px;border-radius:13px;
+  font-size:13px;font-weight:500;margin-bottom:18px;
+  text-align:center;line-height:1.5;
+  animation:msgIn .22s ease both;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.msg-bar.ok {display:block;background:rgba(52,211,153,.13);color:#6ee7b7;border:1px solid rgba(52,211,153,.25)}
+.msg-bar.err{display:block;background:rgba(248,113,113,.13);color:#fca5a5;border:1px solid rgba(248,113,113,.25)}
+.msg-bar.inf{display:block;background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.22)}
+
+/* ============ FIELD ============ */
+.field{margin-bottom:16px}
+.field-label{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:8px;
+}
+.field-label .fl-ico{font-size:13px;opacity:.7}
+.input-wrap{position:relative}
+.form-input{
+  width:100%;padding:14px 48px 14px 16px;
+  border-radius:14px;
+  border:1.5px solid var(--input-border);
+  background:var(--input-bg);
+  color:var(--text);
+  font-size:15px;font-family:'Inter',sans-serif;font-weight:500;
+  outline:none;-webkit-appearance:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.form-input:hover{border-color:rgba(255,255,255,.2)}
+.form-input:focus{
+  border-color:var(--input-focus);
+  box-shadow:0 0 0 4px rgba(124,111,255,.14);
+  background:rgba(255,255,255,.09);
+}
+.form-input::placeholder{color:rgba(240,237,255,.22)}
+.input-icon{
+  position:absolute;right:15px;top:50%;transform:translateY(-50%);
+  font-size:16px;opacity:.35;pointer-events:none;
+}
+.eye-btn{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text);font-size:16px;
+  cursor:pointer;opacity:.35;transition:opacity .2s;padding:3px;
+}
+.eye-btn:hover{opacity:.8}
+
+/* ============ STRENGTH METER ============ */
+.strength-wrap{margin-top:8px;display:none}
+.strength-bar{height:3px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:5px}
+.strength-fill{height:100%;border-radius:4px;transition:width .35s,background .35s;width:0%}
+.strength-label{font-size:11px;color:var(--text-muted)}
+
+/* ============ REMEMBER ROW ============ */
+.remember-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;
+}
+.check-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.check-wrap input[type=checkbox]{
+  width:16px;height:16px;accent-color:#7c6fff;cursor:pointer;
+  border-radius:4px;
+}
+.check-label{font-size:13px;color:var(--text-muted);cursor:pointer}
+.forgot-link{font-size:13px;color:#a78bfa;cursor:pointer;transition:color .2s;background:none;border:none;font-family:'Inter',sans-serif}
+.forgot-link:hover{color:#c4b5fd;text-decoration:underline}
+
+/* ============ SUBMIT BUTTON ============ */
+.submit-btn{
+  width:100%;padding:15px 16px;border-radius:14px;border:none;
+  font-family:'Inter',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;letter-spacing:.1px;
+  position:relative;overflow:hidden;
+  transition:all .25s;
+  background:linear-gradient(135deg,#7c6fff 0%,#5b4fe9 60%,#4338ca 100%);
+  color:#fff;
+  box-shadow:0 10px 30px rgba(124,111,255,.38),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 50%);
+  opacity:0;transition:opacity .2s;
+}
+.submit-btn:hover:not(:disabled)::before{opacity:1}
+.submit-btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 16px 40px rgba(124,111,255,.52);
+}
+.submit-btn:active:not(:disabled){transform:scale(.985)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* Ripple effect */
+.submit-btn .ripple{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  transform:scale(0);animation:ripple .6s linear;pointer-events:none;
+}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+
+/* Spinner */
+.spin{
+  display:inline-block;width:16px;height:16px;
+  border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:doSpin .65s linear infinite;
+  vertical-align:middle;margin-right:8px;
+}
+@keyframes doSpin{to{transform:rotate(360deg)}}
+
+/* ============ DIVIDER ============ */
+.divider{
+  display:flex;align-items:center;gap:12px;
+  color:var(--text-faint);font-size:12px;margin:0 0 20px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--card-border)}
+
+/* ============ GOOGLE BUTTON ============ */
+.google-btn{
+  width:100%;padding:13px 16px;border-radius:14px;
+  border:1.5px solid var(--input-border);
+  background:rgba(255,255,255,.05);
+  color:var(--text);font-family:'Inter',sans-serif;
+  font-size:14px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .22s;margin-bottom:0;
+}
+.google-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.google-btn svg{flex-shrink:0}
+
+/* ============ FOOTER NOTE ============ */
+.card-footer{
+  padding:16px 26px 20px;
+  border-top:1px solid var(--card-border);
+  text-align:center;
+  font-size:12px;color:var(--text-faint);
+  line-height:1.65;
+}
+.card-footer a{color:rgba(196,181,253,.65);text-decoration:none}
+.card-footer a:hover{text-decoration:underline;color:#c4b5fd}
+
+/* ============ SCREEN PANELS ============ */
+.screen{display:none}
+.screen.on{display:block;animation:cardIn .3s cubic-bezier(.16,1,.3,1)}
+
+/* ============ SUCCESS SPLASH ============ */
+.success-splash{text-align:center;padding:10px 0}
+.splash-icon{font-size:64px;display:block;margin-bottom:18px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.splash-title{font-size:21px;font-weight:800;color:var(--text);margin-bottom:8px}
+.splash-sub{font-size:14px;color:var(--text-muted);line-height:1.6;margin-bottom:24px}
+.progress-bar-wrap{background:rgba(255,255,255,.08);border-radius:8px;height:4px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#7c6fff,#22d3ee);border-radius:8px;animation:fillBar 1.5s linear forwards}
+@keyframes fillBar{from{width:0%}to{width:100%}}
+
+/* ============ PAGE FOOTER ============ */
+.pg-footer{
+  margin-top:28px;text-align:center;position:relative;z-index:1;
+  font-size:12px;color:rgba(240,237,255,.15);
+}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:460px){
+  .form-area{padding:20px 18px 22px}
+  .card-footer{padding:14px 18px 18px}
+  .brand-name{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BACKGROUND -->
+<div class="mesh" aria-hidden="true"></div>
+<div class="particles" aria-hidden="true">
+  <div class="p"></div><div class="p"></div><div class="p"></div>
+  <div class="p"></div><div class="p"></div><div class="p"></div>
+</div>
+
+<!-- PAGE WRAPPER -->
+<div class="wrap">
+
+  <!-- BRAND -->
+  <header class="brand">
+    <div class="logo-ring">
+      <img src="icon.svg" alt="Smart Biodata Builder">
+    </div>
+    <span class="brand-name">Smart Biodata Builder</span>
+    <p class="brand-tag">Resumes, biodatas &amp; CVs — beautifully crafted</p>
+  </header>
+
+  <!-- CARD -->
+  <div class="card" role="main">
+
+    <!-- TAB TOGGLE -->
+    <div class="card-top">
+      <div class="toggle" role="tablist">
+        <button class="tgl-btn active" id="tabLogin" role="tab" aria-selected="true"
+                onclick="switchTab('login')">&#128274; Sign In</button>
+        <button class="tgl-btn" id="tabOtp" role="tab" aria-selected="false"
+                onclick="switchTab('otp')">&#128241; Phone</button>
+        <button class="tgl-btn" id="tabReg" role="tab" aria-selected="false"
+                onclick="switchTab('register')">&#10024; Register</button>
+      </div>
+    </div>
+
+    <!-- FORM AREA -->
+    <div class="form-area">
+
+      <!-- STATUS MESSAGE -->
+      <div class="msg-bar" id="msgBar" role="alert" aria-live="polite"></div>
+
+      <!-- ===== LOGIN PANEL ===== -->
+      <div class="screen on" id="panLogin">
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#9993;&#65039;</span>Email address</div>
+          <div class="input-wrap">
+            <input class="form-input" type="email" id="loginEmail"
+                   placeholder="you@example.com"
+                   autocomplete="email" inputmode="email"
+                   onkeydown="if(event.key==='Enter')document.getElementById('loginPw').focus()">
+            <span class="input-icon">&#9993;</span>
+          </div>
+        </div>
+
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#128274;</span>Password</div>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="loginPw"
+                   placeholder="Your password"
+                   autocomplete="current-password"
+                   onkeydown="if(event.key==='Enter')doLogin()">
+            <button class="eye-btn" type="button" id="loginEye"
+                    onclick="toggleEye('loginPw','loginEye')" aria-label="Toggle password">&#128065;</button>
+          </div>
+        </div>
+
+        <div class="remember-row">
+          <label class="check-wrap">
+            <input type="checkbox" id="rememberMe">
+            <span class="check-label">Remember me</span>
+          </label>
+          <button class="forgot-link" onclick="showForgot()" type="button">Forgot password?</button>
+        </div>
+
+        <button class="submit-btn" id="loginBtn" onclick="doLogin()" type="button">
+          &#128274; Sign In
+        </button>
+
+        <div class="divider" style="margin-top:18px">or continue with</div>
+
+        <button class="google-btn" onclick="doGoogle()" type="button">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+            <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+
+      </div><!-- /#panLogin -->
+
+      <!-- ===== REGISTER PANEL ===== -->
+      <div class="screen" id="panRegister">
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#128100;</span>Full name</div>
+          <div class="input-wrap">
+            <input class="form-input" type="text" id="regName"
+                   placeholder="Your full name"
+                   autocomplete="name"
+                   onkeydown="if(event.key==='Enter')document.getElementById('regEmail').focus()">
+            <span class="input-icon">&#128100;</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#9993;&#65039;</span>Email address</div>
+          <div class="input-wrap">
+            <input class="form-input" type="email" id="regEmail"
+                   placeholder="you@example.com"
+                   autocomplete="email" inputmode="email"
+                   onkeydown="if(event.key==='Enter')document.getElementById('regPhone').focus()">
+            <span class="input-icon">&#9993;</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#128222;</span>Phone number</div>
+          <div class="input-wrap">
+            <input class="form-input" type="tel" id="regPhone"
+                   placeholder="+91 9999999999 (include country code)"
+                   autocomplete="tel"
+                   onkeydown="if(event.key==='Enter')document.getElementById('regPw').focus()">
+            <span class="input-icon">&#128222;</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="fl-ico">&#128274;</span>Create password</div>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="regPw"
+                   placeholder="Min. 6 characters"
+                   autocomplete="new-password"
+                   oninput="updateStrength(this.value)"
+                   onkeydown="if(event.key==='Enter')document.getElementById('regCpw').focus()">
+            <button class="eye-btn" type="button" id="regEye"
+                    onclick="toggleEye('regPw','regEye')" aria-label="Toggle password">&#128065;</button>
+          </div>
+          <!-- Password strength meter -->
+          <div class="strength-wrap" id="strengthWrap">
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+            <span class="strength-label" id="strengthLabel"></span>
+          </div>
+        </div>
+
+
+        <button class="submit-btn" id="regBtn" onclick="doRegister()" type="button">
+          &#10024; Create Account &amp; Sign In
+        </button>
+
+        <div class="divider" style="margin-top:18px">or continue with</div>
+
+        <button class="google-btn" onclick="doGoogle()" type="button">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+            <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+
+      </div><!-- /#panRegister -->
+
+      <!-- ===== OTP PANEL ===== -->
+      <div class="screen" id="panOtp">
+        <div class="field" id="otpPhoneWrap">
+          <div class="field-label"><span class="fl-ico">&#128222;</span>Phone Number</div>
+          <div class="input-wrap">
+            <input class="form-input" type="tel" id="otpPhone"
+                   placeholder="+91 9999999999"
+                   autocomplete="tel"
+                   onkeydown="if(event.key==='Enter')doSendOtp()">
+            <span class="input-icon">&#128222;</span>
+          </div>
+          <div id="recaptcha-container" style="margin-top:12px;"></div>
+        </div>
+
+        <button class="submit-btn" id="sendOtpBtn" onclick="doSendOtp()" type="button">
+          📩 Send OTP
+        </button>
+
+        <div class="field" id="otpCodeWrap" style="display:none; margin-top:16px;">
+          <div class="field-label"><span class="fl-ico">&#128274;</span>Enter OTP</div>
+          <div class="input-wrap">
+            <input class="form-input" type="text" id="otpCode"
+                   placeholder="123456"
+                   onkeydown="if(event.key==='Enter')doVerifyOtp()">
+            <span class="input-icon">&#128274;</span>
+          </div>
+        </div>
+
+        <button class="submit-btn" id="verifyOtpBtn" onclick="doVerifyOtp()" type="button" style="display:none; margin-top:16px;">
+          ✅ Verify &amp; Login
+        </button>
+
+        <div class="divider" style="margin-top:18px">or continue with</div>
+
+        <button class="google-btn" onclick="doGoogle()" type="button">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+            <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+
+      </div><!-- /#panOtp -->
+
+
+      <!-- ===== SUCCESS SPLASH ===== -->
+      <div class="screen" id="panSuccess">
+        <div class="success-splash">
+          <span class="splash-icon" id="splashIcon">&#127881;</span>
+          <p class="splash-title" id="splashTitle">Welcome aboard!</p>
+          <p class="splash-sub" id="splashSub">Taking you to your dashboard…</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+      </div><!-- /#panSuccess -->
+
+    </div><!-- /.form-area -->
+
+    <!-- CARD FOOTER -->
+    <div class="card-footer">
+      By continuing you agree to our
+      <a href="PRIVACY_POLICY.md" target="_blank" rel="noopener">Privacy Policy</a>
+      &amp; <a href="#" onclick="return false">Terms of Service</a>
+    </div>
+
+  </div><!-- /.card -->
+
+  <p class="pg-footer">&copy; 2026 Smart Biodata Builder</p>
+</div><!-- /.wrap -->
+
+
+<!-- ===== FIREBASE MODULE ===== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDRG6d22pCRO5OUAxo9IIWFzLJnHenNF5o",
+  authDomain: "smart-biodata-builder-f0cb0.firebaseapp.com",
+  projectId: "smart-biodata-builder-f0cb0",
+  storageBucket: "smart-biodata-builder-f0cb0.firebasestorage.app",
+  messagingSenderId: "401488987598",
+  appId: "1:401488987598:web:dc2d565346455b32a2979f"
+};
+
+const app      = initializeApp(firebaseConfig);
+const auth     = getAuth(app);
+const db       = getFirestore(app);
+const gProvider = new GoogleAuthProvider();
+gProvider.addScope('email');
+gProvider.setCustomParameters({ prompt: 'select_account' });
+auth.useDeviceLanguage();
+
+/* ── Auto-redirect if already logged in ── */
+window.__isAuthFlow = false;
+onAuthStateChanged(auth, u => {
+  if (u && !window.__isAuthFlow) window.location.href = 'index.html';
+});
+
+/* Helper: save user profile to Firestore */
+async function saveUserDoc(user, extraData = {}) {
+  // Fallback: Save phone to local storage in case Firestore fails
+  if (extraData.phone) {
+    localStorage.setItem('userPhone_' + user.uid, extraData.phone);
+  }
+
+  try {
+    await setDoc(doc(db, 'users', user.uid), {
+      uid:         user.uid,
+      email:       user.email || '',
+      displayName: user.displayName || extraData.name || '',
+      photoURL:    user.photoURL || '',
+      createdAt:   serverTimestamp(),
+      ...extraData
+    }, { merge: true });
+  } catch (err) {
+    console.error("Error saving user to Firestore (Permissions issue?):", err);
+  }
+}
+
+/* ── REGISTER ── */
+window._doRegister = async (name, email, pw, phone) => {
+  let cred;
+  try {
+    cred = await createUserWithEmailAndPassword(auth, email, pw);
+  } catch (error) {
+    if (error.code === 'auth/email-already-in-use') {
+      try {
+        cred = await signInWithEmailAndPassword(auth, email, pw);
+      } catch (signInErr) {
+        const e = new Error();
+        e.code = 'auth/existing-wrong-password';
+        throw e;
+      }
+    } else {
+      throw error;
+    }
+  }
+
+  // Update display name immediately
+  if (name && cred.user) {
+    await updateProfile(cred.user, { displayName: name });
+  }
+  // Save to Firestore to update phone and guarantee email
+  if (cred && cred.user) {
+    await saveUserDoc(cred.user, { name, phone, email });
+    return cred.user;
+  }
+};
+
+/* ── LOGIN ── */
+window._doLogin = async (email, pw) => {
+  const cred = await signInWithEmailAndPassword(auth, email, pw);
+  return cred.user;
+};
+
+/* ── GOOGLE ── */
+window._doGoogle = async () => {
+  window.__isAuthFlow = true;
+  const cred = await signInWithPopup(auth, gProvider);
+  await saveUserDoc(cred.user);
+  return cred.user;
+};
+
+/* ── FORGOT PASSWORD ── */
+window._sendReset = async (email) => {
+  await sendPasswordResetEmail(auth, email, {
+    url: window.location.origin + '/login.html'
+  });
+};
+
+/* ── OTP LOGIN ── */
+window._setupRecaptcha = (containerId) => {
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, containerId, {
+      'size': 'invisible'
+    });
+  }
+};
+
+window._sendOtp = async (phone) => {
+  window._setupRecaptcha('recaptcha-container');
+  return await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+};
+
+window._verifyOtp = async (confirmationResult, code) => {
+  const cred = await confirmationResult.confirm(code);
+  
+  // Verify or save user profile
+  const userDocRef = doc(db, 'users', cred.user.uid);
+  const userSnap = await getDoc(userDocRef);
+  if (!userSnap.exists()) {
+    await saveUserDoc(cred.user, { phone: cred.user.phoneNumber });
+  } else {
+    // If phone number is not set in doc, update it
+    const data = userSnap.data();
+    if (!data.phone) {
+        await saveUserDoc(cred.user, { phone: cred.user.phoneNumber });
+    }
+  }
+
+  return cred.user;
+};
+
+window._signOut = () => signOut(auth);
+</script>
+
+
+<!-- ===== UI LOGIC ===== -->
+<script>
+/* ── Tab switch ── */
+window.switchTab = function(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabLogin').setAttribute('aria-selected', tab==='login');
+  document.getElementById('tabOtp').classList.toggle('active', tab==='otp');
+  document.getElementById('tabOtp').setAttribute('aria-selected', tab==='otp');
+  document.getElementById('tabReg').classList.toggle('active', tab==='register');
+  document.getElementById('tabReg').setAttribute('aria-selected', tab==='register');
+  showScreen(tab==='login' ? 'panLogin' : (tab==='otp' ? 'panOtp' : 'panRegister'));
+  clearMsg();
+  setTimeout(() => {
+    const f = tab==='login'
+      ? document.getElementById('loginEmail')
+      : document.getElementById('regName');
+    f?.focus();
+  }, 60);
+};
+
+/* ── Screen navigation ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id)?.classList.add('on');
+}
+
+/* ── Eye toggle ── */
+window.toggleEye = function(inputId, btnOrEl) {
+  const inp = document.getElementById(inputId);
+  const btn = typeof btnOrEl === 'string' ? document.getElementById(btnOrEl) : btnOrEl;
+  if (!inp) return;
+  if (inp.type==='password') { inp.type='text';     if(btn) btn.textContent='🙈'; }
+  else                        { inp.type='password'; if(btn) btn.textContent='👁'; }
+};
+
+/* ── Password strength ── */
+window.updateStrength = function(pw) {
+  const wrap  = document.getElementById('strengthWrap');
+  const fill  = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  if (!pw) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  const levels = [
+    {w:'20%', bg:'#ef4444', txt:'Very weak'},
+    {w:'40%', bg:'#f97316', txt:'Weak'},
+    {w:'60%', bg:'#eab308', txt:'Fair'},
+    {w:'80%', bg:'#22d3ee', txt:'Good'},
+    {w:'100%',bg:'#34d399', txt:'Strong'},
+  ];
+  const l = levels[Math.min(score, 4)];
+  fill.style.width      = l.w;
+  fill.style.background = l.bg;
+  label.textContent     = l.txt;
+  label.style.color     = l.bg;
+};
+
+/* ── Messages ── */
+function msg(text, type='inf') {
+  const el = document.getElementById('msgBar');
+  el.textContent = text;
+  el.className   = 'msg-bar ' + type;
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function clearMsg() {
+  const el = document.getElementById('msgBar');
+  el.className = 'msg-bar'; el.textContent = '';
+}
+
+/* ── Button loading ── */
+function setLoading(id, on, idle) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.disabled  = on;
+  b.innerHTML = on ? '<span class="spin"></span>Please wait…' : idle;
+}
+
+/* ── Ripple effect ── */
+function addRipple(btn) {
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  const sz = Math.max(btn.clientWidth, btn.clientHeight);
+  r.style.cssText = `width:${sz}px;height:${sz}px;left:50%;top:50%;margin-left:-${sz/2}px;margin-top:-${sz/2}px`;
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 700);
+}
+
+/* ── Success screen ── */
+function showSuccess(title, sub, icon='🎉') {
+  document.getElementById('splashIcon').textContent  = icon;
+  document.getElementById('splashTitle').textContent = title;
+  document.getElementById('splashSub').textContent   = sub;
+  // Hide tabs on success
+  document.querySelector('.card-top').style.display = 'none';
+  showScreen('panSuccess');
+  setTimeout(() => window.location.href = 'index.html', 2000);
+}
+
+/* ── Friendly errors ── */
+function friendlyErr(code) {
+  const m = {
+    'auth/email-already-in-use':    'This email is already registered. Sign in instead.',
+    'auth/invalid-email':           'Please enter a valid email address.',
+    'auth/weak-password':           'Password must be at least 6 characters.',
+    'auth/user-not-found':          'Not registered! Please register first.',
+    'auth/wrong-password':          'Incorrect password. Please try again.',
+    'auth/invalid-credential':      'Not registered! Please register first (or check password).',
+    'auth/too-many-requests':       'Too many attempts. Please wait a few minutes.',
+    'auth/network-request-failed':  'No internet connection. Please check and retry.',
+    'auth/user-disabled':           'This account has been disabled.',
+    'auth/popup-closed-by-user':    'Google sign-in was cancelled.',
+    'auth/popup-blocked':           'Popup blocked. Please allow popups and retry.',
+    'auth/cancelled-popup-request': 'Another sign-in is in progress. Please wait.',
+    'auth/operation-not-allowed':   'Google Sign-In is not enabled in Firebase Console.',
+    'auth/unauthorized-domain':     'This domain is not authorized for Google Sign-In in Firebase.',
+    'auth/invalid-phone':           'Incorrect phone number. Please enter the number you registered with.',
+    'auth/billing-not-enabled':     'Phone authentication is not enabled. The project owner must upgrade to the Blaze billing plan in Firebase Console.',
+    'auth/existing-wrong-password': 'Account already exists, but the password you entered is incorrect. Please sign in or reset your password.'
+  };
+  return m[code] || (code ? `Error: ${code}` : 'Something went wrong. Please try again.');
+}
+
+/* ── REGISTER ── */
+window.doRegister = async function() {
+  const name  = document.getElementById('regName')?.value?.trim();
+  const email = document.getElementById('regEmail')?.value?.trim();
+  const phone = document.getElementById('regPhone')?.value?.trim() || '';
+  const pw    = document.getElementById('regPw')?.value;
+
+  if (!name)                                       { msg('⚠️ Please enter your name.','err'); return; }
+  if (!email)                                      { msg('⚠️ Please enter your email.','err'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))  { msg('⚠️ Enter a valid email address.','err'); return; }
+  if (!pw || pw.length < 6)                        { msg('⚠️ Password must be at least 6 characters.','err'); return; }
+
+  window.__isAuthFlow = true;
+  addRipple(document.getElementById('regBtn'));
+  setLoading('regBtn', true, '✨ Create Account & Sign In');
+  clearMsg();
+
+  try {
+    await window._doRegister(name, email, pw, phone);
+    showSuccess(
+      `Welcome, ${name.split(' ')[0]}! 🎉`,
+      'Your account has been created. Taking you in…',
+      '🎊'
+    );
+  } catch(e) {
+    msg('❌ ' + friendlyErr(e.code), 'err');
+    setLoading('regBtn', false, '✨ Create Account & Sign In');
+  }
+};
+
+/* ── LOGIN ── */
+window.doLogin = async function() {
+  const email = document.getElementById('loginEmail')?.value?.trim();
+  const pw    = document.getElementById('loginPw')?.value;
+
+  if (!email)                                      { msg('⚠️ Please enter your email.','err'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))  { msg('⚠️ Enter a valid email address.','err'); return; }
+  if (!pw)                                         { msg('⚠️ Please enter your password.','err'); return; }
+
+  window.__isAuthFlow = true;
+  addRipple(document.getElementById('loginBtn'));
+  setLoading('loginBtn', true, '🔐 Sign In');
+  clearMsg();
+
+  try {
+    const user = await window._doLogin(email, pw);
+    const name = user.displayName ? user.displayName.split(' ')[0] : 'back';
+    showSuccess(
+      `Welcome back, ${name}! 👋`,
+      'Signed in successfully. Taking you in…',
+      '✅'
+    );
+  } catch(e) {
+    msg('❌ ' + friendlyErr(e.code), 'err');
+    setLoading('loginBtn', false, '🔐 Sign In');
+  }
+};
+
+/* ── GOOGLE ── */
+window.doGoogle = async function() {
+  clearMsg();
+
+  // Firebase Google Auth does NOT work on file:// protocol
+  if (window.location.protocol === 'file:') {
+    msg('❌ Google Sign-In requires a web server (http/https). It does not work when opening the file directly. Please use a local server.', 'err');
+    return;
+  }
+
+  try {
+    const user = await window._doGoogle();
+    const name = user.displayName ? user.displayName.split(' ')[0] : 'there';
+    showSuccess(`Hey, ${name}! 👋`, 'Signed in with Google. Taking you in…', '🚀');
+  } catch(e) {
+    console.error("Google sign in error:", e);
+    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      msg('❌ ' + friendlyErr(e.code), 'err');
+    }
+  }
+};
+
+/* ── FORGOT PASSWORD ── */
+window.showForgot = function() {
+  const email = document.getElementById('loginEmail')?.value?.trim();
+  const input = email ? email : prompt('Enter your email address to reset password:');
+  if (!input) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) {
+    msg('⚠️ Enter a valid email address first.','err'); return;
+  }
+  window._sendReset(input)
+    .then(() => msg(`📧 Password reset email sent to ${input}! Check your inbox.`,'ok'))
+    .catch(e => msg('❌ ' + friendlyErr(e.code),'err'));
+};
+
+/* ── OTP LOGIN LOGIC ── */
+window.doSendOtp = async function() {
+  const phone = document.getElementById('otpPhone')?.value?.trim();
+  if (!phone) { msg('⚠️ Please enter your phone number with country code (e.g., +91).','err'); return; }
+  
+  // Basic check for country code
+  if (!phone.startsWith('+')) {
+    msg('⚠️ Phone number must include a country code starting with + (e.g., +91 for India).', 'err');
+    return;
+  }
+
+  addRipple(document.getElementById('sendOtpBtn'));
+  setLoading('sendOtpBtn', true, '📩 Sending OTP...');
+  clearMsg();
+
+  try {
+    window.confirmationResult = await window._sendOtp(phone);
+    msg(`✅ OTP sent to ${phone}`, 'ok');
+    
+    // Hide phone input, show OTP input
+    document.getElementById('otpPhoneWrap').style.display = 'none';
+    document.getElementById('sendOtpBtn').style.display = 'none';
+    document.getElementById('otpCodeWrap').style.display = 'block';
+    document.getElementById('verifyOtpBtn').style.display = 'block';
+    
+    setTimeout(() => document.getElementById('otpCode').focus(), 60);
+  } catch(e) {
+    console.error(e);
+    msg('❌ ' + friendlyErr(e.code), 'err');
+  } finally {
+    setLoading('sendOtpBtn', false, '📩 Send OTP');
+  }
+};
+
+window.doVerifyOtp = async function() {
+  if (!window.confirmationResult) {
+    msg('⚠️ Please request an OTP first.','err'); return;
+  }
+
+  const code = document.getElementById('otpCode')?.value?.trim();
+  if (!code) { msg('⚠️ Please enter the OTP code.','err'); return; }
+
+  window.__isAuthFlow = true;
+  addRipple(document.getElementById('verifyOtpBtn'));
+  setLoading('verifyOtpBtn', true, '✅ Verifying...');
+  clearMsg();
+
+  try {
+    const user = await window._verifyOtp(window.confirmationResult, code);
+    const name = user.displayName ? user.displayName.split(' ')[0] : 'there';
+    showSuccess(
+      `Welcome, ${name}! 🎉`,
+      'Verified successfully. Taking you in…',
+      '✅'
+    );
+  } catch(e) {
+    console.error(e);
+    msg('❌ Invalid OTP or code expired.', 'err');
+    setLoading('verifyOtpBtn', false, '✅ Verify & Login');
+  }
+};
+</script>
+
+</body>
+</html>
